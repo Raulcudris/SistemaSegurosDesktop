@@ -4,7 +4,8 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import logoDescar from '../assets/logo-descar.png';
 import { api } from '../lib/api';
 import { useAppInfo } from '../lib/app-context';
-import { cn } from '../lib/format';
+import { useAuth } from '../lib/auth-context';
+import { cn, initials } from '../lib/format';
 import { Icon, type IconName } from './Icon';
 import { Button } from './ui';
 
@@ -61,6 +62,16 @@ const TITLES: Array<{ match: RegExp; title: string; subtitle: string }> = [
 
 function Sidebar({ onNavigate, alertCount }: { onNavigate?: () => void; alertCount: number }) {
   const { info } = useAppInfo();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } finally {
+      navigate('/login', { replace: true });
+    }
+  };
 
   return (
     <div className="flex h-full flex-col bg-gradient-to-b from-[#0b1220] via-[#0d1728] to-[#0b1220]">
@@ -139,13 +150,27 @@ function Sidebar({ onNavigate, alertCount }: { onNavigate?: () => void; alertCou
           />
         </div>
         <div className="mt-3 flex items-center gap-2.5 rounded-xl bg-white/[0.04] px-2.5 py-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-500/20 text-[10px] font-bold text-brand-200">
-            AD
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-500/20 text-[10px] font-bold text-brand-200">
+            {initials(user?.nombre ?? 'Administrador')}
           </div>
-          <div className="min-w-0">
-            <p className="truncate text-[11px] font-semibold text-slate-200">Administrador</p>
-            <p className="text-[10px] text-slate-500">Sesión local</p>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[11px] font-semibold text-slate-200">
+              {user?.nombre ?? 'Administrador'}
+            </p>
+            <p className="truncate text-[10px] text-slate-500">
+              {user?.rol === 'ADMIN' ? 'Administrador' : 'Operador'}
+              {user?.usuario ? ` · @${user.usuario}` : ''}
+            </p>
           </div>
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            title="Cerrar sesión"
+            aria-label="Cerrar sesión"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/10 hover:text-white"
+          >
+            <Icon name="logout" size={14} />
+          </button>
         </div>
         <p className="mt-3 text-center text-[10px] text-slate-600">v{info?.version ?? '1.0.0'}</p>
       </div>

@@ -14,6 +14,7 @@ import {
 import { useToast } from '../components/Toast';
 import { api } from '../lib/api';
 import { useAppInfo } from '../lib/app-context';
+import { useAuth } from '../lib/auth-context';
 import { cn, dateTimeShort } from '../lib/format';
 
 const DEFAULTS: DbConfig = {
@@ -27,11 +28,14 @@ const DEFAULTS: DbConfig = {
 export function SettingsPage() {
   const toast = useToast();
   const { info, refresh } = useAppInfo();
+  const { user, refresh: refreshAuth } = useAuth();
 
   const [form, setForm] = useState<DbConfig>(DEFAULTS);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const [test, setTest] = useState<{ ok: boolean; version: string | null; error: string | null } | null>(null);
+  const [passwordForm, setPasswordForm] = useState({ actual: '', nueva: '', confirmar: '' });
+  const [changingPassword, setChangingPassword] = useState(false);
   const initialized = useRef(false);
 
   useEffect(() => {
@@ -81,6 +85,7 @@ export function SettingsPage() {
         database: form.database.trim(),
       });
       await refresh();
+      await refreshAuth();
       if (saved.db.connected) {
         toast.success('Configuración guardada', saved.db.version ?? 'Conexión establecida.');
       } else {
@@ -100,11 +105,47 @@ export function SettingsPage() {
     toast.info('Valores por defecto cargados', 'Pulsa «Probar conexión» o «Guardar» para aplicarlos.');
   };
 
+  const updatePassword = (field: keyof typeof passwordForm, value: string) => {
+    setPasswordForm((current) => ({ ...current, [field]: value }));
+  };
+
+  const changeOwnPassword = async () => {
+    if (!passwordForm.actual || !passwordForm.nueva || !passwordForm.confirmar) {
+      toast.error('Completa las tres contraseñas');
+      return;
+    }
+    if (passwordForm.nueva.length < 6) {
+      toast.error('La nueva contraseña debe tener al menos 6 caracteres');
+      return;
+    }
+    if (passwordForm.nueva !== passwordForm.confirmar) {
+      toast.error('Las contraseñas nuevas no coinciden');
+      return;
+    }
+
+    setChangingPassword(true);
+    try {
+      await api.auth.changePassword({
+        actual: passwordForm.actual,
+        nueva: passwordForm.nueva,
+      });
+      setPasswordForm({ actual: '', nueva: '', confirmar: '' });
+      toast.success('Contraseña actualizada', 'Usa la nueva contraseña la próxima vez que ingreses.');
+    } catch (passwordError) {
+      toast.error(
+        'No se pudo cambiar la contraseña',
+        passwordError instanceof Error ? passwordError.message : undefined,
+      );
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
   return (
     <div className="space-y-5">
       <PageHeader
         title="Configuración"
-        subtitle="Conexión a MySQL e información de la aplicación."
+        subtitle="Conexión, seguridad e información de la aplicación."
         actions={
           <Button variant="secondary" size="sm" icon="refresh" onClick={() => void refresh()}>
             Actualizar estado
@@ -226,6 +267,9 @@ export function SettingsPage() {
           <CardHeader title="Información de la aplicación" />
           <div className="space-y-2.5 p-5 text-sm">
             <InfoLine label="Empresa" value="DESCAR" />
+            <InfoLine label="Cuenta" value={user ? `${user.nombre} (@${user.usuario})` : '—'} />
+            <InfoLine label="Rol" value={user?.rol === 'ADMIN' ? 'Administrador' : 'Operador'} />
+            <InfoLine label="Último acceso" value={dateTimeShort(user?.ultimoAcceso)} />
             <InfoLine label="Versión" value={info?.version ?? '—'} />
             <InfoLine label="Electron" value={info?.electron ?? '—'} />
             <InfoLine label="Modo" value={info?.packaged ? 'Instalada' : 'Desarrollo'} />
@@ -250,6 +294,56 @@ export function SettingsPage() {
           </div>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader
+          title="Seguridad de la cuenta"
+          subtitle="Cambia la contraseña con la que ingresas a la plataforma."
+        />
+        <div className="grid gap-4 p-5 sm:grid-cols-3">
+          <Field label="Contraseña actual" required>
+            <Input
+              type="password"
+              value={passwordForm.actual}
+              onChange={(event) => updatePassword('actual', event.target.value)}
+              placeholder="Tu contraseña actual"
+              autoComplete="current-password"
+            />
+          </Field>
+          <Field label="Nueva contraseña" required hint="Mínimo 6 caracteres.">
+            <Input
+              type="password"
+              value={passwordForm.nueva}
+              onChange={(event) => updatePassword('nueva', event.target.value)}
+              placeholder="Nueva contraseña"
+              autoComplete="new-password"
+            />
+          </Field>
+          <Field label="Confirmar nueva contraseña" required>
+            <Input
+              type="password"
+              value={passwordForm.confirmar}
+              onChange={(event) => updatePassword('confirmar', event.target.value)}
+              placeholder="Repite la nueva contraseña"
+              autoComplete="new-password"
+            />
+          </Field>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/50 px-5 py-4">
+          <p className="text-xs text-slate-500">
+            Sesión iniciada como <strong className="text-slate-700">{user?.nombre ?? '—'}</strong>
+            {user?.usuario ? ` (@${user.usuario})` : ''}.
+          </p>
+          <Button
+            variant="primary"
+            icon="lock"
+            loading={changingPassword}
+            onClick={() => void changeOwnPassword()}
+          >
+            Cambiar contraseña
+          </Button>
+        </div>
+      </Card>
 
       <InfoNote tone="info" title="¿Cómo se resuelve la conexión?">
         La aplicación usa <code className="rounded bg-slate-100 px-1">localhost:3306</code>, usuario <code className="rounded bg-slate-100 px-1">root</code> y base{' '}

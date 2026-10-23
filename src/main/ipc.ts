@@ -1,25 +1,38 @@
-import { app, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, ipcMain, shell } from 'electron';
 
-import { getDbStatus, reconnect, testConnection } from './db/connection';
+import { getConfig, getDbStatus, reconnect, testConnection } from './db/connection';
 import { errorMessage } from './lib/errors';
 import type {
+  ChangePasswordInput,
   ChargeInput,
   ClientInput,
   DbConfig,
   ExpenseInput,
   ExpenseListParams,
   ImportExecuteInput,
+  LoginInput,
   OperationInput,
   OperationListParams,
   PaymentInput,
   RenovarVencimientoInput,
   ReportParams,
   Result,
+  SetupInput,
   VehicleInput,
   VencimientoInput,
   VencimientoListParams,
 } from '../shared/types';
 
+import { notifyUpcomingVencimientos } from './notifications';
+import {
+  changePassword,
+  getAuthStatus,
+  login,
+  logout,
+  requireAuth,
+  setup,
+  validateCurrentSession,
+} from './services/auth';
 import {
   createVencimiento,
   dismissVencimiento,
@@ -60,9 +73,10 @@ function appInfo() {
   };
 }
 
-function handle(channel: string, handler: Handler): void {
+function handle(channel: string, handler: Handler, options: { public?: boolean } = {}): void {
   ipcMain.handle(channel, async (_event, ...args: unknown[]): Promise<Result<unknown>> => {
     try {
+      if (!options.public) requireAuth();
       const data = await handler(...args);
       return { ok: true, data };
     } catch (error) {
@@ -73,13 +87,54 @@ function handle(channel: string, handler: Handler): void {
 }
 
 export function registerIpc(): void {
+  /* Acceso */
+  handle('auth:status', async () => getAuthStatus(), { public: true });
+  handle(
+    'auth:login',
+    async (input: LoginInput) => {
+      const user = await login(input);
+      void notifyUpcomingVencimientos(() => BrowserWindow.getAllWindows()[0] ?? null);
+      return user;
+    },
+    { public: true },
+  );
+  handle(
+    'auth:setup',
+    async (input: SetupInput) => {
+      const user = await setup(input);
+      void notifyUpcomingVencimientos(() => BrowserWindow.getAllWindows()[0] ?? null);
+      return user;
+    },
+    { public: true },
+  );
+  handle('auth:logout', async () => {
+    logout();
+  }, { public: true });
+  handle('auth:change-password', async (input: ChangePasswordInput) => changePassword(input));
+
   /* Aplicación */
-  handle('app:info', async () => appInfo());
-  handle('app:save-config', async (config: DbConfig) => {
-    await reconnect(config);
-    return appInfo();
-  });
-  handle('app:test-connection', async (config: DbConfig) => testConnection(config));
+  handle('app:info', async () => appInfo(), { public: true });
+  handle(
+    'app:save-config',
+    async (config: DbConfig) => {
+      const previous = getConfig();
+      const result = await reconnect(config);
+
+      if (result.ok) {
+        const changedDatabase =
+          previous.host !== (config.host || '').trim() ||
+          previous.port !== (Number(config.port) || 3306) ||
+          previous.database !== (config.database || '').trim();
+
+        if (changedDatabase) logout();
+        else await validateCurrentSession();
+      }
+
+      return appInfo();
+    },
+    { public: true },
+  );
+  handle('app:test-connection', async (config: DbConfig) => testConnection(config), { public: true });
   handle('app:open-user-data', async () => {
     await shell.openPath(app.getPath('userData'));
   });

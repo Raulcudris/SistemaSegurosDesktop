@@ -315,6 +315,40 @@ export interface DbConfig {
   database: string;
 }
 
+/* -------------------------------- Acceso ---------------------------------- */
+
+export type UsuarioRol = 'ADMIN' | 'OPERADOR';
+
+export interface AuthUser {
+  id: number;
+  nombre: string;
+  usuario: string;
+  rol: UsuarioRol;
+  activo: boolean;
+  ultimoAcceso: string | null;
+}
+
+export interface AuthStatus {
+  hasUsers: boolean;
+  user: AuthUser | null;
+}
+
+export interface LoginInput {
+  usuario: string;
+  password: string;
+}
+
+export interface SetupInput {
+  nombre: string;
+  usuario: string;
+  password: string;
+}
+
+export interface ChangePasswordInput {
+  actual: string;
+  nueva: string;
+}
+
 export interface Catalogos {
   tiposTramite: CatalogoItem[];
   mediosPago: CatalogoItem[];
@@ -531,6 +565,13 @@ export interface ReportParams extends DateRange {
 export type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
 export interface Api {
+  auth: {
+    status(): Promise<AuthStatus>;
+    login(input: LoginInput): Promise<AuthUser>;
+    setup(input: SetupInput): Promise<AuthUser>;
+    logout(): Promise<void>;
+    changePassword(input: ChangePasswordInput): Promise<void>;
+  };
   app: {
     info(): Promise<AppInfo>;
     saveConfig(config: DbConfig): Promise<AppInfo>;

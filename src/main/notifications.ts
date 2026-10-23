@@ -2,6 +2,7 @@ import { Notification, type BrowserWindow } from 'electron';
 
 import { todayISO } from './lib/dates';
 import { getAlertNotificationSummary } from './services/alerts';
+import { getCurrentUser } from './services/auth';
 import { getSetting, setSetting } from './services/settings';
 
 const LAST_NOTICE_KEY = 'alertas_ultimo_aviso';
@@ -12,6 +13,7 @@ const LAST_NOTICE_KEY = 'alertas_ultimo_aviso';
  */
 export async function notifyUpcomingVencimientos(getWindow: () => BrowserWindow | null): Promise<void> {
   try {
+    if (!getCurrentUser()) return;
     if (!Notification.isSupported()) return;
 
     const summary = await getAlertNotificationSummary();

@@ -5,6 +5,7 @@ import { closePool, getDbStatus, initDatabase } from './db/connection';
 import { registerIpc } from './ipc';
 import { notifyUpcomingVencimientos } from './notifications';
 import { getAlertasResumen } from './services/alerts';
+import { getAuthStatus } from './services/auth';
 import { getCatalogs } from './services/catalogs';
 import { getDashboard } from './services/dashboard';
 import { previewFile } from './services/importer';
@@ -80,13 +81,14 @@ async function runSmokeTest(): Promise<void> {
     return;
   }
 
-  const [dashboard, catalogs, operations, maintenance, summary, alertas] = await Promise.all([
+  const [dashboard, catalogs, operations, maintenance, summary, alertas, acceso] = await Promise.all([
     getDashboard(),
     getCatalogs(),
     listOperations({ page: 1, pageSize: 5 }),
     getMaintenanceStatus(),
     getSummary({ desde: '2025-01-01', hasta: '2025-12-31' }),
     getAlertasResumen(),
+    getAuthStatus(),
   ]);
 
   console.log(
@@ -117,6 +119,7 @@ async function runSmokeTest(): Promise<void> {
         },
         reporte2025: summary,
         alertasVencimiento: alertas,
+        acceso,
       },
       null,
       2,

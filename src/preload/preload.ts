@@ -16,6 +16,13 @@ async function invoke<T>(channel: string, ...args: unknown[]): Promise<T> {
 }
 
 const api: Api = {
+  auth: {
+    status: () => invoke('auth:status'),
+    login: (input) => invoke('auth:login', input),
+    setup: (input) => invoke('auth:setup', input),
+    logout: () => invoke('auth:logout'),
+    changePassword: (input) => invoke('auth:change-password', input),
+  },
   app: {
     info: () => invoke('app:info'),
     saveConfig: (config) => invoke('app:save-config', config),
