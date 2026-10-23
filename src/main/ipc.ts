@@ -1,0 +1,154 @@
+import { app, ipcMain, shell } from 'electron';
+
+import { getDbStatus, reconnect, testConnection } from './db/connection';
+import { errorMessage } from './lib/errors';
+import type {
+  ChargeInput,
+  ClientInput,
+  DbConfig,
+  ExpenseInput,
+  ExpenseListParams,
+  ImportExecuteInput,
+  OperationInput,
+  OperationListParams,
+  PaymentInput,
+  RenovarVencimientoInput,
+  ReportParams,
+  Result,
+  VehicleInput,
+  VencimientoInput,
+  VencimientoListParams,
+} from '../shared/types';
+
+import {
+  createVencimiento,
+  dismissVencimiento,
+  getAlertasResumen,
+  listVencimientos,
+  markContacted,
+  renewVencimiento,
+  reopenVencimiento,
+  updateVencimiento,
+} from './services/alerts';
+import { getCatalogs, ensureOrganism } from './services/catalogs';
+import { createClient, listClients, updateClient } from './services/clients';
+import { getDashboard } from './services/dashboard';
+import { cancelExpense, createExpense, listExpenses } from './services/expenses';
+import { executeImport, getImportHistory, previewImport } from './services/importer';
+import { cleanupDuplicates, getMaintenanceStatus, markHistoricalSettled } from './services/maintenance';
+import {
+  annulOperation,
+  createOperation,
+  getOperation,
+  listOperations,
+  saveCharges,
+  updateOperation,
+} from './services/operations';
+import { cancelPayment, createPayment, listPayments, recentPayments } from './services/payments';
+import { getByClient, getByConcept, getMonthlySeries, getSummary } from './services/reports';
+import { createVehicle, listVehicles, updateVehicle } from './services/vehicles';
+
+type Handler = (...args: any[]) => Promise<unknown>;
+
+function appInfo() {
+  return {
+    version: app.getVersion(),
+    electron: process.versions.electron,
+    db: getDbStatus(),
+    userData: app.getPath('userData'),
+    packaged: app.isPackaged,
+  };
+}
+
+function handle(channel: string, handler: Handler): void {
+  ipcMain.handle(channel, async (_event, ...args: unknown[]): Promise<Result<unknown>> => {
+    try {
+      const data = await handler(...args);
+      return { ok: true, data };
+    } catch (error) {
+      console.error(`[ipc] ${channel}:`, error);
+      return { ok: false, error: errorMessage(error) };
+    }
+  });
+}
+
+export function registerIpc(): void {
+  /* Aplicación */
+  handle('app:info', async () => appInfo());
+  handle('app:save-config', async (config: DbConfig) => {
+    await reconnect(config);
+    return appInfo();
+  });
+  handle('app:test-connection', async (config: DbConfig) => testConnection(config));
+  handle('app:open-user-data', async () => {
+    await shell.openPath(app.getPath('userData'));
+  });
+
+  /* Tablero */
+  handle('dashboard:get', async () => getDashboard());
+
+  /* Alertas de vencimiento */
+  handle('alerts:list', async (params: VencimientoListParams) => listVencimientos(params));
+  handle('alerts:summary', async () => getAlertasResumen());
+  handle('alerts:create', async (input: VencimientoInput) => createVencimiento(input));
+  handle('alerts:update', async (id: number, input: VencimientoInput) => updateVencimiento(id, input));
+  handle('alerts:contacted', async (id: number) => markContacted(id));
+  handle('alerts:renew', async (id: number, input: RenovarVencimientoInput) => renewVencimiento(id, input));
+  handle('alerts:dismiss', async (id: number, motivo: string) => dismissVencimiento(id, motivo));
+  handle('alerts:reopen', async (id: number) => reopenVencimiento(id));
+
+  /* Operaciones */
+  handle('operations:list', async (params: OperationListParams) => listOperations(params));
+  handle('operations:get', async (id: number) => getOperation(id));
+  handle('operations:create', async (input: OperationInput) => createOperation(input));
+  handle('operations:update', async (id: number, input: OperationInput) => updateOperation(id, input));
+  handle('operations:annul', async (id: number, motivo: string) => annulOperation(id, motivo));
+  handle('operations:save-charges', async (id: number, items: ChargeInput[]) => saveCharges(id, items));
+
+  /* Clientes */
+  handle('clients:list', async (params: { search?: string; page?: number; pageSize?: number }) =>
+    listClients(params),
+  );
+  handle('clients:create', async (input: ClientInput) => createClient(input));
+  handle('clients:update', async (id: number, input: ClientInput) => updateClient(id, input));
+
+  /* Vehículos */
+  handle('vehicles:list', async (params: { search?: string; page?: number; pageSize?: number }) =>
+    listVehicles(params),
+  );
+  handle('vehicles:create', async (input: VehicleInput) => createVehicle(input));
+  handle('vehicles:update', async (id: number, input: VehicleInput) => updateVehicle(id, input));
+
+  /* Pagos */
+  handle('payments:list', async (operacionId: number) => listPayments(operacionId));
+  handle('payments:create', async (input: PaymentInput) => createPayment(input));
+  handle('payments:cancel', async (id: number, motivo: string) => cancelPayment(id, motivo));
+  handle('payments:recent', async (limit?: number) => recentPayments(limit));
+
+  /* Egresos */
+  handle('expenses:list', async (params: ExpenseListParams) => listExpenses(params));
+  handle('expenses:create', async (input: ExpenseInput) => createExpense(input));
+  handle('expenses:cancel', async (id: number, motivo: string) => cancelExpense(id, motivo));
+
+  /* Reportes */
+  handle('reports:summary', async (params: ReportParams) => getSummary(params));
+  handle('reports:monthly', async (params: ReportParams) => getMonthlySeries(params));
+  handle('reports:by-concept', async (params: ReportParams & { tipo: 'COBRO' | 'EGRESO' }) =>
+    getByConcept(params),
+  );
+  handle('reports:by-client', async (params: ReportParams) => getByClient(params));
+
+  /* Catálogos */
+  handle('catalogs:all', async () => getCatalogs());
+  handle('catalogs:ensure-organism', async (nombre: string) => ensureOrganism(nombre));
+
+  /* Importación */
+  handle('import:preview', async () => previewImport());
+  handle('import:execute', async (input: ImportExecuteInput) => executeImport(input));
+  handle('import:history', async () => getImportHistory());
+
+  /* Mantenimiento */
+  handle('maintenance:status', async () => getMaintenanceStatus());
+  handle('maintenance:cleanup', async (confirm: string) => cleanupDuplicates(confirm));
+  handle('maintenance:settle', async (confirm: string) => markHistoricalSettled(confirm));
+}
