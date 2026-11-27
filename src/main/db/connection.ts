@@ -11,7 +11,7 @@ export const DEFAULT_CONFIG: DbConfig = {
   port: 3306,
   user: 'root',
   password: 'root',
-  database: 'sistema_oficina',
+  database: 'autogest_pro_db',
 };
 
 interface DbState {

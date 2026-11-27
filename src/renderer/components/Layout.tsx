@@ -14,6 +14,7 @@ interface NavItem {
   label: string;
   icon: IconName;
   end?: boolean;
+  adminOnly?: boolean;
 }
 
 const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
@@ -39,6 +40,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     items: [
       { to: '/importar', label: 'Importar Excel', icon: 'import' },
       { to: '/mantenimiento', label: 'Mantenimiento', icon: 'wrench' },
+      { to: '/usuarios', label: 'Usuarios', icon: 'user', adminOnly: true },
       { to: '/configuracion', label: 'Configuración', icon: 'settings' },
     ],
   },
@@ -57,6 +59,7 @@ const TITLES: Array<{ match: RegExp; title: string; subtitle: string }> = [
   { match: /^\/reportes$/, title: 'Reportes', subtitle: 'Ingresos, egresos y utilidad' },
   { match: /^\/importar$/, title: 'Importar Excel', subtitle: 'Carga controlada del histórico' },
   { match: /^\/mantenimiento$/, title: 'Mantenimiento', subtitle: 'Duplicados y conciliación de datos' },
+  { match: /^\/usuarios$/, title: 'Usuarios', subtitle: 'Cuentas de acceso y permisos' },
   { match: /^\/configuracion$/, title: 'Configuración', subtitle: 'Conexión y preferencias' },
 ];
 
@@ -73,6 +76,11 @@ function Sidebar({ onNavigate, alertCount }: { onNavigate?: () => void; alertCou
     }
   };
 
+  const navGroups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => !item.adminOnly || user?.rol === 'ADMIN'),
+  }));
+
   return (
     <div className="flex h-full flex-col bg-gradient-to-b from-[#0b1220] via-[#0d1728] to-[#0b1220]">
       <div className="flex items-center gap-3 px-5 py-5">
@@ -86,7 +94,7 @@ function Sidebar({ onNavigate, alertCount }: { onNavigate?: () => void; alertCou
       </div>
 
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
-        {NAV_GROUPS.map((group) => (
+        {navGroups.map((group) => (
           <div key={group.title}>
             <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
               {group.title}

@@ -1,8 +1,21 @@
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 
+import { AppError } from './errors';
+
 const ALGORITHM = 'scrypt';
 const KEY_LENGTH = 64;
 const SALT_BYTES = 16;
+
+/** Valida la política mínima de contraseñas nuevas. Devuelve la contraseña original. */
+export function assertPasswordStrength(password: string): string {
+  if (password.length < 8 || password.length > 128) {
+    throw new AppError('La contraseña debe tener entre 8 y 128 caracteres.');
+  }
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    throw new AppError('La contraseña debe incluir al menos una letra y un número.');
+  }
+  return password;
+}
 
 function deriveKey(password: string, salt: string): Promise<Buffer> {
   return new Promise((resolve, reject) => {

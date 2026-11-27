@@ -6,11 +6,12 @@ import type {
   ChangePasswordInput,
   LoginInput,
   SetupInput,
+  UpdateProfileInput,
   UsuarioRol,
 } from '../../shared/types';
 import { getPool } from '../db/connection';
 import { AppError, assert } from '../lib/errors';
-import { hashPassword, verifyPassword } from '../lib/password';
+import { assertPasswordStrength, hashPassword, verifyPassword } from '../lib/password';
 
 interface UsuarioRow extends RowDataPacket {
   id: number;
@@ -60,7 +61,7 @@ function cleanUsernameForSetup(value: unknown): string {
 
 function cleanPassword(value: unknown): string {
   const password = String(value ?? '');
-  assert(password.length >= 6 && password.length <= 128, 'La contraseña debe tener entre 6 y 128 caracteres.');
+  assertPasswordStrength(password);
   return password;
 }
 
@@ -93,6 +94,22 @@ export function requireAuth(): AuthUser {
     throw new AppError('Debes iniciar sesión para continuar.', 'AUTH_REQUIRED');
   }
   return currentUser;
+}
+
+export function requireAdmin(): AuthUser {
+  const user = requireAuth();
+  if (user.rol !== 'ADMIN') {
+    throw new AppError('Solo un administrador puede realizar esta acción.', 'FORBIDDEN');
+  }
+  return user;
+}
+
+/** Mantiene sincronizada la sesión activa cuando el propio usuario edita su cuenta. */
+export function syncCurrentUser(
+  changes: Partial<Pick<AuthUser, 'nombre' | 'usuario' | 'rol' | 'activo'>>,
+): void {
+  if (!currentUser) return;
+  currentUser = { ...currentUser, ...changes };
 }
 
 export async function getAuthStatus(): Promise<AuthStatus> {
@@ -209,6 +226,36 @@ export async function changePassword(input: ChangePasswordInput): Promise<void> 
 
   const passwordHash = await hashPassword(nueva);
   await getPool().execute('UPDATE usuarios SET password_hash = ? WHERE id = ?', [passwordHash, user.id]);
+}
+
+/** Permite que el usuario autenticado cambie su nombre visible y su usuario de acceso. */
+export async function updateProfile(input: UpdateProfileInput): Promise<AuthUser> {
+  const user = requireAuth();
+  const nombre = cleanName(input?.nombre);
+  const usuario = cleanUsernameForSetup(input?.usuario);
+  const pool = getPool();
+
+  const [existing] = await pool.query<RowDataPacket[]>(
+    'SELECT id FROM usuarios WHERE usuario = ? AND id <> ? LIMIT 1',
+    [usuario, user.id],
+  );
+  assert(existing.length === 0, 'Ese nombre de usuario ya está en uso. Elige otro.');
+
+  try {
+    await pool.execute('UPDATE usuarios SET nombre = ?, usuario = ? WHERE id = ?', [
+      nombre,
+      usuario,
+      user.id,
+    ]);
+  } catch (error) {
+    if ((error as { code?: string }).code === 'ER_DUP_ENTRY') {
+      throw new AppError('Ese nombre de usuario ya está en uso. Elige otro.');
+    }
+    throw error;
+  }
+
+  currentUser = { ...user, nombre, usuario };
+  return currentUser;
 }
 
 /** Invalida la sesión si la cuenta dejó de existir o fue desactivada. */

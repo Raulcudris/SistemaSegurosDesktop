@@ -6,6 +6,7 @@ import type {
   ChangePasswordInput,
   ChargeInput,
   ClientInput,
+  CreateUserInput,
   DbConfig,
   ExpenseInput,
   ExpenseListParams,
@@ -16,8 +17,12 @@ import type {
   PaymentInput,
   RenovarVencimientoInput,
   ReportParams,
+  ResetUserPasswordInput,
   Result,
   SetupInput,
+  UpdateProfileInput,
+  UpdateUserInput,
+  UserListParams,
   VehicleInput,
   VencimientoInput,
   VencimientoListParams,
@@ -31,6 +36,7 @@ import {
   logout,
   requireAuth,
   setup,
+  updateProfile,
   validateCurrentSession,
 } from './services/auth';
 import {
@@ -60,6 +66,7 @@ import {
 import { cancelPayment, createPayment, listPayments, recentPayments } from './services/payments';
 import { getByClient, getByConcept, getMonthlySeries, getSummary } from './services/reports';
 import { createVehicle, listVehicles, updateVehicle } from './services/vehicles';
+import { createUser, listUsers, resetUserPassword, updateUser } from './services/users';
 
 type Handler = (...args: any[]) => Promise<unknown>;
 
@@ -111,6 +118,15 @@ export function registerIpc(): void {
     logout();
   }, { public: true });
   handle('auth:change-password', async (input: ChangePasswordInput) => changePassword(input));
+  handle('auth:update-profile', async (input: UpdateProfileInput) => updateProfile(input));
+
+  /* Usuarios */
+  handle('users:list', async (params: UserListParams) => listUsers(params));
+  handle('users:create', async (input: CreateUserInput) => createUser(input));
+  handle('users:update', async (id: number, input: UpdateUserInput) => updateUser(id, input));
+  handle('users:reset-password', async (id: number, input: ResetUserPasswordInput) =>
+    resetUserPassword(id, input),
+  );
 
   /* Aplicación */
   handle('app:info', async () => appInfo(), { public: true });

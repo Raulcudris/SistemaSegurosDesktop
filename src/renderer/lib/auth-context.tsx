@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 
-import type { AuthUser, LoginInput, SetupInput } from '../../shared/types';
+import type { AuthUser, LoginInput, SetupInput, UpdateProfileInput } from '../../shared/types';
 import logoDescar from '../assets/logo-descar.png';
 import { api } from './api';
 
@@ -19,6 +19,7 @@ interface AuthContextValue {
   error: string | null;
   login: (input: LoginInput) => Promise<AuthUser>;
   setup: (input: SetupInput) => Promise<AuthUser>;
+  updateProfile: (input: UpdateProfileInput) => Promise<AuthUser>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
 }
@@ -74,8 +75,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const updateProfile = useCallback(async (input: UpdateProfileInput) => {
+    const nextUser = await api.auth.updateProfile(input);
+    setUser(nextUser);
+    setError(null);
+    return nextUser;
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, hasUsers, loading, error, login, setup, logout, refresh }}>
+    <AuthContext.Provider value={{ user, hasUsers, loading, error, login, setup, updateProfile, logout, refresh }}>
       {children}
     </AuthContext.Provider>
   );

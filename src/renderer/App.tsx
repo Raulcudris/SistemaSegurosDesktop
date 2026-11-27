@@ -18,6 +18,7 @@ import { OperationFormPage } from './pages/OperationFormPage';
 import { OperationsPage } from './pages/OperationsPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { UsersPage } from './pages/UsersPage';
 import { VehiclesPage } from './pages/VehiclesPage';
 
 function NotFoundPage() {
@@ -66,6 +67,7 @@ export default function App() {
                 <Route path="reportes" element={<ReportsPage />} />
                 <Route path="importar" element={<ImportPage />} />
                 <Route path="mantenimiento" element={<MaintenancePage />} />
+                <Route path="usuarios" element={<UsersPage />} />
                 <Route path="configuracion" element={<SettingsPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Route>

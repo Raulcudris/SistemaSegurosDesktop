@@ -120,6 +120,47 @@ export function Field({
   );
 }
 
+export function Checkbox({
+  checked,
+  onChange,
+  label,
+  description,
+  disabled,
+  className,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  label: string;
+  description?: string;
+  disabled?: boolean;
+  className?: string;
+}) {
+  return (
+    <label
+      className={cn(
+        'flex items-start gap-3 rounded-xl border p-3 transition',
+        checked ? 'border-brand-300 bg-brand-50/60' : 'border-slate-200 bg-white hover:bg-slate-50',
+        disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
+        className,
+      )}
+    >
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        disabled={disabled}
+        className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+      />
+      <span className="min-w-0">
+        <span className="block text-sm font-semibold text-slate-800">{label}</span>
+        {description ? (
+          <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">{description}</span>
+        ) : null}
+      </span>
+    </label>
+  );
+}
+
 /* --------------------------------- Tarjetas -------------------------------- */
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {

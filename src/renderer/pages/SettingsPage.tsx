@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { DbConfig } from '../../shared/types';
 import { Icon } from '../components/Icon';
+import { PasswordInput, passwordChecks } from '../components/PasswordInput';
 import {
   Button,
   Card,
@@ -28,13 +29,17 @@ const DEFAULTS: DbConfig = {
 export function SettingsPage() {
   const toast = useToast();
   const { info, refresh } = useAppInfo();
-  const { user, refresh: refreshAuth } = useAuth();
+  const { user, refresh: refreshAuth, updateProfile } = useAuth();
 
   const [form, setForm] = useState<DbConfig>(DEFAULTS);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const [test, setTest] = useState<{ ok: boolean; version: string | null; error: string | null } | null>(null);
+  const [profileForm, setProfileForm] = useState({ nombre: '', usuario: '' });
+  const [profileErrors, setProfileErrors] = useState<Record<string, string | undefined>>({});
+  const [savingProfile, setSavingProfile] = useState(false);
   const [passwordForm, setPasswordForm] = useState({ actual: '', nueva: '', confirmar: '' });
+  const [passwordErrors, setPasswordErrors] = useState<Record<string, string | undefined>>({});
   const [changingPassword, setChangingPassword] = useState(false);
   const initialized = useRef(false);
 
@@ -49,6 +54,11 @@ export function SettingsPage() {
       database: info.db.database,
     });
   }, [info]);
+
+  useEffect(() => {
+    if (!user) return;
+    setProfileForm({ nombre: user.nombre, usuario: user.usuario });
+  }, [user]);
 
   const update = (field: keyof DbConfig, value: string | number) => {
     setForm((current) => ({ ...current, [field]: value }));
@@ -105,23 +115,61 @@ export function SettingsPage() {
     toast.info('Valores por defecto cargados', 'Pulsa «Probar conexión» o «Guardar» para aplicarlos.');
   };
 
+  const updateProfileField = (field: keyof typeof profileForm, value: string) => {
+    setProfileForm((current) => ({ ...current, [field]: value }));
+    setProfileErrors((current) => ({ ...current, [field]: undefined }));
+  };
+
+  const saveProfile = async () => {
+    const nextErrors: Record<string, string | undefined> = {};
+    if (profileForm.nombre.trim().length < 2) {
+      nextErrors.nombre = 'Escribe tu nombre completo (mínimo 2 caracteres).';
+    }
+    if (!/^[a-z0-9][a-z0-9._-]{2,59}$/.test(profileForm.usuario.trim().toLowerCase())) {
+      nextErrors.usuario = 'Entre 3 y 60 caracteres: letras sin tildes, números, punto, guion o guion bajo.';
+    }
+    setProfileErrors(nextErrors);
+    if (Object.values(nextErrors).some(Boolean)) return;
+
+    setSavingProfile(true);
+    try {
+      const saved = await updateProfile({
+        nombre: profileForm.nombre.trim(),
+        usuario: profileForm.usuario.trim().toLowerCase(),
+      });
+      setProfileForm({ nombre: saved.nombre, usuario: saved.usuario });
+      toast.success('Perfil actualizado', `Ahora apareces como ${saved.nombre}.`);
+    } catch (profileError) {
+      toast.error(
+        'No se pudo actualizar el perfil',
+        profileError instanceof Error ? profileError.message : undefined,
+      );
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
   const updatePassword = (field: keyof typeof passwordForm, value: string) => {
     setPasswordForm((current) => ({ ...current, [field]: value }));
+    setPasswordErrors((current) => ({ ...current, [field]: undefined }));
   };
 
   const changeOwnPassword = async () => {
-    if (!passwordForm.actual || !passwordForm.nueva || !passwordForm.confirmar) {
-      toast.error('Completa las tres contraseñas');
-      return;
+    const nextErrors: Record<string, string | undefined> = {};
+    const checks = passwordChecks(passwordForm.nueva);
+
+    if (!passwordForm.actual) {
+      nextErrors.actual = 'Escribe tu contraseña actual.';
     }
-    if (passwordForm.nueva.length < 6) {
-      toast.error('La nueva contraseña debe tener al menos 6 caracteres');
-      return;
+    if (!checks.length || !checks.letter || !checks.number) {
+      nextErrors.nueva = 'Usa al menos 8 caracteres, una letra y un número.';
     }
     if (passwordForm.nueva !== passwordForm.confirmar) {
-      toast.error('Las contraseñas nuevas no coinciden');
-      return;
+      nextErrors.confirmar = 'Las contraseñas nuevas no coinciden.';
     }
+
+    setPasswordErrors(nextErrors);
+    if (Object.values(nextErrors).some(Boolean)) return;
 
     setChangingPassword(true);
     try {
@@ -130,6 +178,7 @@ export function SettingsPage() {
         nueva: passwordForm.nueva,
       });
       setPasswordForm({ actual: '', nueva: '', confirmar: '' });
+      setPasswordErrors({});
       toast.success('Contraseña actualizada', 'Usa la nueva contraseña la próxima vez que ingreses.');
     } catch (passwordError) {
       toast.error(
@@ -264,6 +313,112 @@ export function SettingsPage() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
+          <CardHeader
+            title="Mi perfil"
+            subtitle="Actualiza el nombre que aparece en la plataforma y tu usuario de acceso."
+          />
+          <div className="grid gap-4 p-5 sm:grid-cols-2">
+            <Field label="Nombre completo" required error={profileErrors.nombre} className="sm:col-span-2">
+              <Input
+                value={profileForm.nombre}
+                onChange={(event) => updateProfileField('nombre', event.target.value)}
+                placeholder="Tu nombre completo"
+                autoComplete="name"
+              />
+            </Field>
+            <Field
+              label="Usuario de acceso"
+              required
+              error={profileErrors.usuario}
+              hint="Letras sin tildes, números, punto, guion o guion bajo."
+              className="sm:col-span-2"
+            >
+              <Input
+                value={profileForm.usuario}
+                onChange={(event) => updateProfileField('usuario', event.target.value.toLowerCase())}
+                placeholder="tu.usuario"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+              />
+            </Field>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/50 px-5 py-4">
+            <p className="text-xs text-slate-500">
+              Rol actual:{' '}
+              <strong className="text-slate-700">
+                {user?.rol === 'ADMIN' ? 'Administrador' : 'Operador'}
+              </strong>
+              . El nombre de usuario se usa para iniciar sesión.
+            </p>
+            <Button
+              variant="primary"
+              icon="check"
+              loading={savingProfile}
+              onClick={() => void saveProfile()}
+            >
+              Guardar perfil
+            </Button>
+          </div>
+        </Card>
+
+        <Card>
+          <CardHeader
+            title="Seguridad de la cuenta"
+            subtitle="Cambia la contraseña con la que ingresas a la plataforma."
+          />
+          <div className="space-y-4 p-5">
+            <Field label="Contraseña actual" required error={passwordErrors.actual}>
+              <PasswordInput
+                value={passwordForm.actual}
+                onChange={(value) => updatePassword('actual', value)}
+                placeholder="Tu contraseña actual"
+                autoComplete="current-password"
+              />
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                label="Nueva contraseña"
+                required
+                error={passwordErrors.nueva}
+                hint="Mínimo 8 caracteres, una letra y un número."
+              >
+                <PasswordInput
+                  value={passwordForm.nueva}
+                  onChange={(value) => updatePassword('nueva', value)}
+                  placeholder="Nueva contraseña"
+                  autoComplete="new-password"
+                  showStrength
+                />
+              </Field>
+              <Field label="Confirmar nueva contraseña" required error={passwordErrors.confirmar}>
+                <PasswordInput
+                  value={passwordForm.confirmar}
+                  onChange={(value) => updatePassword('confirmar', value)}
+                  placeholder="Repite la nueva contraseña"
+                  autoComplete="new-password"
+                />
+              </Field>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/50 px-5 py-4">
+            <p className="text-xs text-slate-500">
+              Al cambiarla, usa la nueva clave la próxima vez que ingreses.
+            </p>
+            <Button
+              variant="primary"
+              icon="lock"
+              loading={changingPassword}
+              onClick={() => void changeOwnPassword()}
+            >
+              Cambiar contraseña
+            </Button>
+          </div>
+        </Card>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Card>
           <CardHeader title="Información de la aplicación" />
           <div className="space-y-2.5 p-5 text-sm">
             <InfoLine label="Empresa" value="DESCAR" />
@@ -294,56 +449,6 @@ export function SettingsPage() {
           </div>
         </Card>
       </div>
-
-      <Card>
-        <CardHeader
-          title="Seguridad de la cuenta"
-          subtitle="Cambia la contraseña con la que ingresas a la plataforma."
-        />
-        <div className="grid gap-4 p-5 sm:grid-cols-3">
-          <Field label="Contraseña actual" required>
-            <Input
-              type="password"
-              value={passwordForm.actual}
-              onChange={(event) => updatePassword('actual', event.target.value)}
-              placeholder="Tu contraseña actual"
-              autoComplete="current-password"
-            />
-          </Field>
-          <Field label="Nueva contraseña" required hint="Mínimo 6 caracteres.">
-            <Input
-              type="password"
-              value={passwordForm.nueva}
-              onChange={(event) => updatePassword('nueva', event.target.value)}
-              placeholder="Nueva contraseña"
-              autoComplete="new-password"
-            />
-          </Field>
-          <Field label="Confirmar nueva contraseña" required>
-            <Input
-              type="password"
-              value={passwordForm.confirmar}
-              onChange={(event) => updatePassword('confirmar', event.target.value)}
-              placeholder="Repite la nueva contraseña"
-              autoComplete="new-password"
-            />
-          </Field>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/50 px-5 py-4">
-          <p className="text-xs text-slate-500">
-            Sesión iniciada como <strong className="text-slate-700">{user?.nombre ?? '—'}</strong>
-            {user?.usuario ? ` (@${user.usuario})` : ''}.
-          </p>
-          <Button
-            variant="primary"
-            icon="lock"
-            loading={changingPassword}
-            onClick={() => void changeOwnPassword()}
-          >
-            Cambiar contraseña
-          </Button>
-        </div>
-      </Card>
 
       <InfoNote tone="info" title="¿Cómo se resuelve la conexión?">
         La aplicación usa <code className="rounded bg-slate-100 px-1">localhost:3306</code>, usuario <code className="rounded bg-slate-100 px-1">root</code> y base{' '}

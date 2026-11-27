@@ -22,6 +22,13 @@ const api: Api = {
     setup: (input) => invoke('auth:setup', input),
     logout: () => invoke('auth:logout'),
     changePassword: (input) => invoke('auth:change-password', input),
+    updateProfile: (input) => invoke('auth:update-profile', input),
+  },
+  users: {
+    list: (params) => invoke('users:list', params),
+    create: (input) => invoke('users:create', input),
+    update: (id, input) => invoke('users:update', id, input),
+    resetPassword: (id, input) => invoke('users:reset-password', id, input),
   },
   app: {
     info: () => invoke('app:info'),

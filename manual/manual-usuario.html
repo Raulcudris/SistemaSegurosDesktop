@@ -1,0 +1,1558 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual de usuario · Sistema Seguro · DESCAR</title>
+<style>
+  :root{
+    --ink:#0f172a; --ink-2:#334155; --muted:#64748b; --line:#e2e8f0;
+    --blue:#2563eb; --blue-soft:#eff6ff; --green:#15803d; --green-soft:#f0fdf4;
+    --amber:#b45309; --amber-soft:#fffbeb; --red:#b91c1c; --red-soft:#fef2f2;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  body{
+    margin:0; background:#eef2f7; color:var(--ink);
+    font-family:"Segoe UI", "Calibri", Arial, sans-serif;
+    font-size:10.5pt; line-height:1.55;
+  }
+  .doc{
+    max-width:210mm; margin:0 auto; background:#fff;
+    padding:0 18mm 20mm; box-shadow:0 8px 40px rgba(15,23,42,.12);
+  }
+  a{color:var(--blue); text-decoration:none}
+  p{margin:0 0 3.2mm}
+  .lead{font-size:11.5pt; color:var(--ink-2)}
+  .muted{color:var(--muted)}
+  .small{font-size:9pt}
+  b, strong{color:var(--ink)}
+  .ui{font-weight:600; color:var(--ink)}
+  .path{
+    display:inline-block; background:#f1f5f9; border:1px solid var(--line);
+    border-radius:4px; padding:0 2mm; font-size:9pt; font-weight:600;
+    color:var(--ink-2); white-space:nowrap;
+  }
+  code{
+    background:#f1f5f9; border:1px solid var(--line); border-radius:3px;
+    padding:0 1.2mm; font-family:Consolas, "Courier New", monospace; font-size:9pt;
+  }
+
+  /* ---------- Cover ---------- */
+  .cover{
+    margin:0 -18mm; padding:24mm 20mm 16mm; min-height:250mm;
+    background:linear-gradient(150deg,#0b1220 0%,#111c33 55%,#1e3a5f 100%);
+    color:#fff; display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .cover-top{display:flex; align-items:center; gap:5mm}
+  .cover .logo{
+    width:18mm; height:18mm; object-fit:contain; background:#fff;
+    border-radius:4mm; padding:2mm;
+  }
+  .brand-name{display:block; font-size:16pt; font-weight:700; letter-spacing:.12em}
+  .brand-line{display:block; font-size:9pt; letter-spacing:.18em; text-transform:uppercase; color:#bfdbfe}
+  .eyebrow{
+    font-size:9pt; letter-spacing:.22em; text-transform:uppercase;
+    color:#93c5fd; margin-bottom:5mm;
+  }
+  .cover h1{font-size:38pt; line-height:1.08; margin:0 0 2mm; letter-spacing:-.01em}
+  .cover .subtitle{font-size:20pt; margin:0 0 7mm; color:#e2e8f0; font-weight:300}
+  .cover .lead{font-size:11pt; color:#cbd5e1; max-width:135mm; line-height:1.6}
+  .cover-bottom{border-top:1px solid rgba(255,255,255,.22); padding-top:6mm}
+  .meta-grid{display:grid; grid-template-columns:1fr 1fr; gap:4mm 10mm}
+  .meta-item .k{display:block; font-size:7.5pt; letter-spacing:.14em; text-transform:uppercase; color:#93c5fd; margin-bottom:.6mm}
+  .meta-item .v{display:block; font-size:9.5pt; color:#f1f5f9}
+  .cover-note{margin:7mm 0 0; font-size:8pt; color:#94a3b8; letter-spacing:.06em}
+
+  /* ---------- TOC ---------- */
+  .toc{padding-top:10mm}
+  .toc h1{
+    font-size:24pt; margin:0 0 8mm; padding-bottom:3mm;
+    border-bottom:2px solid var(--line);
+  }
+  .toc ol{columns:2; column-gap:12mm; list-style:none; padding:0; margin:0}
+  .toc li{margin:0 0 3mm; break-inside:avoid; font-size:10pt}
+  .toc a{display:flex; gap:3mm; color:var(--ink)}
+  .toc .n{color:var(--blue); font-weight:700; min-width:7mm}
+  .toc .t{flex:1}
+  .toc .sub{color:var(--muted); font-size:9pt; margin-left:10mm; margin-top:.5mm}
+  .toc .lead{max-width:155mm; margin:0 0 7mm}
+  .quick{margin-top:14mm; border-top:1px solid var(--line); padding-top:6mm}
+  .quick h2{font-size:13pt; margin:0 0 4mm}
+  .quick-grid{display:grid; grid-template-columns:1fr 1fr; gap:3mm 8mm}
+  .quick-grid a{display:block; background:#f8fafc; border:1px solid var(--line); border-radius:4px; padding:3mm 3.5mm; color:var(--ink); font-size:9pt}
+  .quick-grid b{display:block; color:var(--blue); font-size:7.5pt; text-transform:uppercase; letter-spacing:.07em; margin-bottom:1mm}
+
+  /* ---------- Chapters ---------- */
+  .chapter{padding-top:4mm}
+  .chapter > h1{
+    display:flex; align-items:center; gap:4mm; font-size:21pt; line-height:1.15;
+    margin:0 0 6mm; padding-bottom:3mm; border-bottom:2px solid var(--line);
+  }
+  .chapter > h1 .num{
+    flex:none; font-size:12pt; color:var(--blue); background:var(--blue-soft);
+    border:1px solid #dbeafe; border-radius:3mm; padding:1.2mm 3mm;
+  }
+  h2{font-size:14pt; margin:7mm 0 2.5mm; color:var(--ink); line-height:1.25}
+  h3{font-size:11.5pt; margin:5mm 0 1.8mm; color:var(--ink-2)}
+  h2 + p, h3 + p{margin-top:0}
+  ul, ol{margin:0 0 3.5mm; padding-left:6mm}
+  li{margin-bottom:1.2mm}
+  .divider{border:0; border-top:1px solid var(--line); margin:7mm 0}
+
+  /* ---------- Callouts ---------- */
+  .callout{
+    border-left:4px solid var(--blue); background:var(--blue-soft);
+    border-radius:0 4px 4px 0; padding:3mm 4mm; margin:4mm 0;
+    font-size:9.5pt; break-inside:avoid;
+  }
+  .callout .title{display:block; font-weight:700; margin-bottom:1mm; font-size:9pt; letter-spacing:.04em; text-transform:uppercase}
+  .callout p:last-child{margin-bottom:0}
+  .callout.note{border-color:var(--blue); background:var(--blue-soft)}
+  .callout.tip{border-color:var(--green); background:var(--green-soft)}
+  .callout.warning{border-color:var(--amber); background:var(--amber-soft)}
+  .callout.danger{border-color:var(--red); background:var(--red-soft)}
+  .callout.tip .title{color:var(--green)}
+  .callout.warning .title{color:var(--amber)}
+  .callout.danger .title{color:var(--red)}
+  .callout.note .title{color:var(--blue)}
+
+  /* ---------- Figures ---------- */
+  figure{margin:4mm 0 6mm; break-inside:avoid}
+  figure img{
+    display:block; width:100%; height:auto; border:1px solid #cbd5e1;
+    border-radius:4px; box-shadow:0 2px 10px rgba(15,23,42,.10);
+  }
+  figcaption{margin-top:2mm; font-size:8.5pt; color:var(--muted); line-height:1.4}
+  .fig-num{font-weight:700; color:var(--ink-2)}
+
+  /* ---------- Tables ---------- */
+  table{width:100%; border-collapse:collapse; margin:3.5mm 0 6mm; font-size:9pt; break-inside:auto}
+  thead{display:table-header-group}
+  thead th{
+    background:#f1f5f9; color:var(--ink-2); text-align:left; font-weight:700;
+    padding:2.2mm 2.5mm; border-bottom:1px solid #cbd5e1;
+  }
+  td{padding:2mm 2.5mm; border-bottom:1px solid var(--line); vertical-align:top}
+  tbody tr:nth-child(even){background:#f8fafc}
+  tr{break-inside:avoid}
+  table.compact td, table.compact th{padding:1.5mm 2mm}
+  .nowrap{white-space:nowrap}
+
+  /* ---------- Steps ---------- */
+  ol.steps{counter-reset:step; list-style:none; padding-left:0; margin:3mm 0 5mm}
+  ol.steps > li{position:relative; padding-left:9mm; margin-bottom:2.8mm; break-inside:avoid}
+  ol.steps > li::before{
+    counter-increment:step; content:counter(step);
+    position:absolute; left:0; top:.3mm; width:6mm; height:6mm; line-height:6mm;
+    border-radius:50%; background:var(--blue); color:#fff; text-align:center;
+    font-size:8pt; font-weight:700;
+  }
+  .checklist{list-style:none; padding-left:0}
+  .checklist li{position:relative; padding-left:7mm; margin-bottom:1.6mm}
+  .checklist li::before{content:"□"; position:absolute; left:0; top:-.2mm; color:var(--blue); font-size:12pt; line-height:1}
+  .cols-2{columns:2; column-gap:9mm}
+  .cols-3{columns:3; column-gap:8mm}
+  .cols-2 li, .cols-3 li{break-inside:avoid}
+  .keep{break-inside:avoid}
+
+  /* ---------- Print ---------- */
+  @media print{
+    body{background:#fff; font-size:10pt}
+    .doc{max-width:none; margin:0; padding:0; box-shadow:none}
+    .cover{margin:0; min-height:auto; height:263mm; padding:22mm 18mm 14mm; break-after:page}
+    .toc{padding-top:0}
+    .chapter{break-before:auto; margin-top:10mm; padding-top:0}
+    #introduccion{break-before:page; margin-top:0}
+    .toc h1, .chapter > h1{break-after:avoid}
+    .chapter > h1 + p{break-inside:avoid; break-after:avoid}
+    h2, h3{break-after:avoid}
+    figure, .callout, .keep{break-inside:avoid}
+    a{color:inherit; text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<article class="doc">
+
+<!-- ================= PORTADA ================= -->
+<section class="cover">
+  <div class="cover-top">
+    <img src="img/logo-descar.png" alt="Logo de DESCAR" class="logo">
+    <div class="brand">
+      <span class="brand-name">DESCAR</span>
+      <span class="brand-line">Seguros y gestiones</span>
+    </div>
+  </div>
+  <div class="cover-main">
+    <p class="eyebrow">Documentación de usuario</p>
+    <h1>Manual de usuario</h1>
+    <p class="subtitle">Sistema Seguro</p>
+    <p class="lead">Guía completa para la gestión de operaciones, clientes, vehículos, pagos, egresos, alertas de vencimiento y reportes.</p>
+  </div>
+  <div class="cover-bottom">
+    <div class="meta-grid">
+      <div class="meta-item"><span class="k">Producto</span><span class="v">Sistema Seguro · DESCAR</span></div>
+      <div class="meta-item"><span class="k">Versión del sistema</span><span class="v">1.0.0</span></div>
+      <div class="meta-item"><span class="k">Versión del manual</span><span class="v">1.0</span></div>
+      <div class="meta-item"><span class="k">Fecha</span><span class="v">Noviembre de 2026</span></div>
+      <div class="meta-item"><span class="k">Plataforma</span><span class="v">Windows 10/11 · MySQL 8</span></div>
+      <div class="meta-item"><span class="k">Audiencia</span><span class="v">Administradores y operadores</span></div>
+    </div>
+    <p class="cover-note">Documento de uso interno · DESCAR</p>
+  </div>
+</section>
+
+<!-- ================= CONTENIDO ================= -->
+<section class="toc">
+  <h1>Contenido</h1>
+  <p class="lead">El manual está organizado por módulos y sigue el flujo diario de trabajo: acceso, operaciones, clientes, vehículos, alertas, finanzas y administración. Cada capítulo incluye capturas, reglas y recomendaciones.</p>
+  <ol>
+    <li><a href="#introduccion"><span class="n">1</span><span class="t">Introducción al sistema</span></a></li>
+    <li><a href="#acceso"><span class="n">2</span><span class="t">Acceso y conexión</span></a></li>
+    <li><a href="#navegacion"><span class="n">3</span><span class="t">Navegación y entorno de trabajo</span></a></li>
+    <li><a href="#tablero"><span class="n">4</span><span class="t">Tablero</span></a></li>
+    <li><a href="#operaciones"><span class="n">5</span><span class="t">Operaciones</span></a></li>
+    <li><a href="#clientes"><span class="n">6</span><span class="t">Clientes</span></a></li>
+    <li><a href="#vehiculos"><span class="n">7</span><span class="t">Vehículos</span></a></li>
+    <li><a href="#alertas"><span class="n">8</span><span class="t">Alertas y vencimientos</span></a></li>
+    <li><a href="#egresos"><span class="n">9</span><span class="t">Egresos</span></a></li>
+    <li><a href="#reportes"><span class="n">10</span><span class="t">Reportes</span></a></li>
+    <li><a href="#importar"><span class="n">11</span><span class="t">Importar desde Excel</span></a></li>
+    <li><a href="#mantenimiento"><span class="n">12</span><span class="t">Mantenimiento de datos</span></a></li>
+    <li><a href="#usuarios"><span class="n">13</span><span class="t">Usuarios y contraseñas</span></a></li>
+    <li><a href="#configuracion"><span class="n">14</span><span class="t">Configuración</span></a></li>
+    <li><a href="#respaldos"><span class="n">15</span><span class="t">Respaldos y seguridad</span></a></li>
+    <li><a href="#problemas"><span class="n">16</span><span class="t">Preguntas frecuentes y solución de problemas</span></a></li>
+    <li><a href="#buenas-practicas"><span class="n">17</span><span class="t">Buenas prácticas y rutina de trabajo</span></a></li>
+    <li><a href="#glosario"><span class="n">18</span><span class="t">Glosario</span></a></li>
+    <li><a href="#control-cambios"><span class="n">A</span><span class="t">Control de versiones del manual</span></a></li>
+  </ol>
+
+  <div class="quick">
+    <h2>Rutas rápidas</h2>
+    <div class="quick-grid">
+      <a href="#operaciones"><b>Operación</b>Registrar un trámite y liquidar conceptos</a>
+      <a href="#operaciones"><b>Cobro</b>Registrar un pago o un egreso</a>
+      <a href="#alertas"><b>Seguimiento</b>Programar un vencimiento y enviar un recordatorio</a>
+      <a href="#importar"><b>Histórico</b>Importar el archivo de Excel</a>
+      <a href="#reportes"><b>Cierre</b>Consultar indicadores y exportar el mes</a>
+      <a href="#usuarios"><b>Administración</b>Crear un usuario o restablecer su contraseña</a>
+      <a href="#respaldos"><b>Protección</b>Respaldar la base de datos</a>
+      <a href="#problemas"><b>Ayuda</b>Resolver un error o una duda frecuente</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 1. INTRODUCCIÓN ================= -->
+<section class="chapter" id="introduccion">
+  <h1><span class="num">1</span> Introducción al sistema</h1>
+
+  <h2>1.1 ¿Qué es Sistema Seguro?</h2>
+  <p><b>Sistema Seguro</b> es la aplicación de escritorio de <b>DESCAR</b> para administrar la operación diaria de una oficina de seguros y trámites vehiculares. Centraliza en un solo lugar las operaciones, los clientes, los vehículos, los cobros, los pagos, los egresos, los vencimientos y los reportes.</p>
+  <p>La información se guarda en una base de datos <b>MySQL 8</b> instalada en el mismo equipo o en un servidor de la oficina. La aplicación no envía datos a Internet, salvo cuando usted abre un enlace de WhatsApp para enviar un recordatorio.</p>
+
+  <div class="callout note">
+    <span class="title">Alcance de este manual</span>
+    <p>Esta guía describe la versión <b>1.0.0</b> del sistema y está dirigida a administradores y operadores. Las capturas provienen de un entorno de demostración con datos ficticios; los nombres, placas y valores que vea en su equipo pueden ser diferentes.</p>
+  </div>
+
+  <h2>1.2 Módulos principales</h2>
+  <table>
+    <thead><tr><th style="width:30%">Módulo</th><th>Para qué sirve</th></tr></thead>
+    <tbody>
+      <tr><td><b>Tablero</b></td><td>Resumen del mes: ingresos, egresos, utilidad, cartera pendiente, alertas y últimos movimientos.</td></tr>
+      <tr><td><b>Operaciones</b></td><td>Registro central del negocio: trámites, liquidación de conceptos, pagos, egresos y estado de cada operación.</td></tr>
+      <tr><td><b>Clientes</b></td><td>Directorio de clientes y vendedores con datos de contacto y documento.</td></tr>
+      <tr><td><b>Vehículos</b></td><td>Vehículos identificados por placa, asociados a clientes y operaciones.</td></tr>
+      <tr><td><b>Alertas</b></td><td>Seguimiento de vencimientos (SOAT, tecnomecánica, impuestos, licencia y otros) y envío de recordatorios.</td></tr>
+      <tr><td><b>Egresos</b></td><td>Salidas de dinero: impuestos, improntas, gestores, envíos, devoluciones y otros.</td></tr>
+      <tr><td><b>Reportes</b></td><td>Indicadores por periodo, evolución mensual, conceptos, clientes y exportación a Excel.</td></tr>
+      <tr><td><b>Importar Excel</b></td><td>Carga del histórico desde una plantilla de 28 columnas, con validación y detección de duplicados.</td></tr>
+      <tr><td><b>Mantenimiento</b></td><td>Herramientas delicadas para depurar duplicados y conciliar operaciones históricas.</td></tr>
+      <tr><td><b>Usuarios</b></td><td>Creación de cuentas, roles, activación y restablecimiento de contraseñas. Solo administradores.</td></tr>
+      <tr><td><b>Configuración</b></td><td>Conexión a MySQL, datos del perfil, cambio de contraseña e información de la aplicación.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>1.3 Perfiles y permisos</h2>
+  <p>El sistema maneja dos roles. El rol se asigna al crear o editar un usuario y determina qué opciones aparecen en el menú.</p>
+  <table>
+    <thead><tr><th style="width:52%">Acción</th><th>Administrador</th><th>Operador</th></tr></thead>
+    <tbody>
+      <tr><td>Consultar y operar en todos los módulos</td><td>Sí</td><td>Sí</td></tr>
+      <tr><td>Crear y editar clientes, vehículos y operaciones</td><td>Sí</td><td>Sí</td></tr>
+      <tr><td>Registrar pagos, egresos y liquidaciones</td><td>Sí</td><td>Sí</td></tr>
+      <tr><td>Importar Excel y usar Mantenimiento</td><td>Sí</td><td>Sí</td></tr>
+      <tr><td>Administrar usuarios y restablecer contraseñas</td><td>Sí</td><td>No</td></tr>
+      <tr><td>Cambiar su propio perfil y contraseña</td><td>Sí</td><td>Sí</td></tr>
+      <tr><td>Modificar la conexión a MySQL</td><td>Sí</td><td>Puede acceder, pero no se recomienda</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warning">
+    <span class="title">Recomendación</span>
+    <p>El módulo <b>Usuarios</b> solo es visible para el rol Administrador. Si un operador intenta abrir una ruta restringida, el sistema muestra un mensaje de acceso denegado. Reserve la conexión a MySQL para el administrador o el responsable técnico.</p>
+  </div>
+
+  <h2>1.4 Convenciones de este manual</h2>
+  <ul>
+    <li>Los nombres de <b>botones, campos y opciones</b> aparecen en negrita, tal como se ven en pantalla.</li>
+    <li>Las rutas de navegación se muestran así: <span class="path">Operaciones → Nueva operación</span>.</li>
+    <li>Los avisos se clasifican con recuadros: <b>Nota</b> (información útil), <b>Consejo</b> (buena práctica), <b>Importante</b> (advertencia) y <b>Precaución</b> (riesgo de pérdida de datos).</li>
+    <li>Las fechas se muestran en formato <b>dd/mm/aaaa</b> y los valores en pesos colombianos.</li>
+  </ul>
+
+  <h2>1.5 Requisitos</h2>
+  <ul>
+    <li>Windows 10 u 11 de 64 bits.</li>
+    <li>MySQL 8 en ejecución, local o en red, con una base de datos creada para el sistema.</li>
+    <li>Credenciales de MySQL con permisos para crear y modificar tablas la primera vez.</li>
+    <li>Pantalla de 1366 × 768 o superior; se recomienda 1440 × 900 o más.</li>
+    <li>Mouse y teclado. No se requiere conexión a Internet para operar; solo para abrir WhatsApp.</li>
+  </ul>
+
+  <h2>1.6 Instalación y primer arranque</h2>
+  <ol class="steps">
+    <li>Ejecute el instalador entregado por DESCAR y siga el asistente. Puede aceptar la carpeta sugerida o elegir otra.</li>
+    <li>Al finalizar, abra <b>Sistema Seguro</b> desde el acceso directo del escritorio o del menú Inicio.</li>
+    <li>Si es la primera vez que se usa la base de datos, la aplicación crea las tablas y los catálogos iniciales de forma automática. No ejecute scripts manualmente salvo que el responsable técnico se lo indique.</li>
+    <li>Si la conexión no está configurada, use <b>Configurar conexión</b> (vea el capítulo 2) e ingrese los datos del servidor MySQL.</li>
+    <li>Cuando la base esté vacía, el sistema pedirá crear el primer usuario administrador.</li>
+  </ol>
+  <div class="callout tip">
+    <span class="title">Consejo</span>
+    <p>Instale la aplicación en un equipo de la oficina con conexión estable al servidor MySQL. Evite mover la carpeta de instalación después de configurar la base de datos.</p>
+  </div>
+</section>
+
+<!-- ================= 2. ACCESO ================= -->
+<section class="chapter" id="acceso">
+  <h1><span class="num">2</span> Acceso y conexión</h1>
+
+  <h2>2.1 Primer ingreso: crear el administrador</h2>
+  <p>Cuando la base de datos no tiene usuarios, la aplicación muestra la pantalla de configuración inicial. El primer usuario se crea con rol <b>Administrador</b> y queda activo.</p>
+  <figure>
+    <img src="img/01-primer-ingreso.png" alt="Pantalla de primer ingreso para crear el administrador">
+    <figcaption><span class="fig-num">Figura 1.</span> Creación del primer administrador del sistema.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li>Escriba el <b>Nombre completo</b> (mínimo 2 caracteres).</li>
+    <li>Defina el <b>Usuario</b>: de 3 a 60 caracteres, en minúsculas, sin acentos; puede usar letras, números, punto, guion y guion bajo.</li>
+    <li>Escriba una <b>Contraseña</b> de mínimo 8 caracteres, con al menos una letra y un número.</li>
+    <li>Repita la contraseña en <b>Confirmar contraseña</b>.</li>
+    <li>Pulse <b>Crear cuenta e ingresar</b>. Si todo es correcto, entrará directamente al tablero.</li>
+  </ol>
+  <div class="callout warning">
+    <span class="title">Importante</span>
+    <p>Guarde la contraseña del administrador en un lugar seguro. Si es el único administrador y pierde la contraseña, será necesario contactar al responsable técnico para recuperar el acceso.</p>
+  </div>
+
+  <h2>2.2 Iniciar sesión</h2>
+  <figure>
+    <img src="img/02-iniciar-sesion.png" alt="Pantalla de inicio de sesión">
+    <figcaption><span class="fig-num">Figura 2.</span> Inicio de sesión con usuario y contraseña.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li>Escriba su <b>Usuario</b> y su <b>Contraseña</b>.</li>
+    <li>Pulse <b>Ingresar</b> o presione <b>Enter</b>.</li>
+    <li>Si los datos son correctos, verá el tablero y un mensaje de bienvenida.</li>
+  </ol>
+  <p>La sesión se mantiene mientras la aplicación esté abierta. Al cerrar o reiniciar el programa deberá iniciar sesión nuevamente.</p>
+
+  <h2>2.3 Seguridad de acceso</h2>
+  <ul>
+    <li>Después de <b>5 intentos fallidos</b>, la cuenta se bloquea durante <b>1 minuto</b>. Espere y vuelva a intentarlo.</li>
+    <li>Si la cuenta está <b>inactiva</b>, el sistema no permite el ingreso. Un administrador debe activarla en <b>Usuarios</b>.</li>
+    <li>Las contraseñas se almacenan cifradas; nadie puede consultarlas desde la aplicación. Solo se pueden restablecer.</li>
+    <li>No comparta usuarios ni contraseñas. Cada persona debe tener su propia cuenta para que los cambios queden identificados.</li>
+  </ul>
+
+  <h2>2.4 Conexión a MySQL</h2>
+  <p>Si la aplicación no logra conectarse, verá un aviso y el botón <b>Configurar conexión</b>. También puede abrir la configuración desde <span class="path">Configuración → Conexión a MySQL</span>.</p>
+  <table>
+    <thead><tr><th style="width:32%">Campo</th><th>Qué ingresar</th></tr></thead>
+    <tbody>
+      <tr><td><b>Servidor</b></td><td>Nombre o dirección del equipo donde está MySQL. Por defecto, <code>localhost</code>.</td></tr>
+      <tr><td><b>Puerto</b></td><td>Puerto de MySQL. Normalmente <code>3306</code>.</td></tr>
+      <tr><td><b>Base de datos</b></td><td>Nombre de la base creada para el sistema. Confirme el nombre con el responsable técnico.</td></tr>
+      <tr><td><b>Usuario</b></td><td>Usuario de MySQL con permisos sobre esa base.</td></tr>
+      <tr><td><b>Contraseña</b></td><td>Contraseña del usuario de MySQL.</td></tr>
+    </tbody>
+  </table>
+  <ol class="steps">
+    <li>Complete los datos y pulse <b>Probar conexión</b> para verificar sin guardar.</li>
+    <li>Si la prueba es exitosa, pulse <b>Guardar y reconectar</b>.</li>
+    <li>Si falla, revise que el servicio de MySQL esté iniciado, que el puerto sea correcto y que el usuario tenga permisos.</li>
+    <li>El botón <b>Restaurar</b> carga los valores predeterminados; recuerde guardar después.</li>
+  </ol>
+  <div class="callout note">
+    <span class="title">Dónde se guarda la configuración</span>
+    <p>La conexión se guarda en el archivo <code>db.config.json</code>, dentro de la carpeta de datos de la aplicación en su perfil de Windows. Ese archivo contiene credenciales: no lo comparta ni lo copie a equipos no autorizados. Puede abrir la carpeta desde <b>Configuración → Carpeta de datos</b>.</p>
+  </div>
+
+  <h2>2.5 Cerrar sesión</h2>
+  <p>Use el botón de salida ubicado en la parte inferior del menú lateral. La aplicación vuelve a la pantalla de inicio de sesión y cierra la sesión activa. Si va a dejar el equipo solo, cierre sesión o bloquee Windows.</p>
+</section>
+
+<!-- ================= 3. NAVEGACIÓN ================= -->
+<section class="chapter" id="navegacion">
+  <h1><span class="num">3</span> Navegación y entorno de trabajo</h1>
+
+  <h2>3.1 Menú lateral</h2>
+  <p>El menú de la izquierda organiza los módulos en tres grupos. La opción activa se resalta y, en pantallas pequeñas, el menú se abre con el botón de la esquina superior izquierda.</p>
+  <table>
+    <thead><tr><th style="width:22%">Grupo</th><th>Opciones</th></tr></thead>
+    <tbody>
+      <tr><td><b>Principal</b></td><td>Tablero · Operaciones · Clientes · Vehículos · Alertas</td></tr>
+      <tr><td><b>Finanzas</b></td><td>Egresos · Reportes</td></tr>
+      <tr><td><b>Herramientas</b></td><td>Importar Excel · Mantenimiento · Usuarios (solo administrador) · Configuración</td></tr>
+    </tbody>
+  </table>
+  <p>En la parte inferior del menú se muestra el estado de la conexión <b>MySQL</b>, su nombre, su rol, su usuario y el botón para <b>Cerrar sesión</b>. También aparece la versión de la aplicación.</p>
+
+  <h2>3.2 Barra superior</h2>
+  <ul>
+    <li><b>Título y subtítulo</b> del módulo en el que se encuentra.</li>
+    <li><b>Buscador global</b>: permite buscar por número de operación, recibo, cliente o placa.</li>
+    <li><b>Fecha actual</b> en formato largo.</li>
+    <li><b>Estado de la base</b>: <b>Base conectada</b> en verde o <b>Sin base</b> en rojo. Si está desconectada, revise el capítulo 2.</li>
+  </ul>
+
+  <h2>3.3 Contador de alertas</h2>
+  <p>Junto a la opción <b>Alertas</b> puede aparecer un número. Corresponde a los servicios <b>vencidos</b>, que <b>vencen hoy</b> y que <b>vencen en los próximos 7 días</b>. El contador se actualiza automáticamente cada minuto y cuando se guardan cambios en las alertas.</p>
+  <div class="callout tip">
+    <span class="title">Consejo</span>
+    <p>Si el número es mayor que cero, revise las alertas al iniciar la jornada. Es la forma más rápida de detectar renovaciones urgentes.</p>
+  </div>
+
+  <h2>3.4 Elementos comunes</h2>
+  <table>
+    <thead><tr><th style="width:30%">Elemento</th><th>Cómo funciona</th></tr></thead>
+    <tbody>
+      <tr><td><b>Filtros y búsqueda</b></td><td>Filtran la tabla mientras escribe o al cambiar una lista. Use <b>Limpiar</b> para restablecerlos.</td></tr>
+      <tr><td><b>Paginación</b></td><td>Las tablas muestran 20 registros por página. Use <b>Anterior</b> y <b>Siguiente</b> para recorrerlas.</td></tr>
+      <tr><td><b>Filas clicables</b></td><td>En Operaciones, Clientes y Vehículos, haga clic en una fila para abrir el detalle o el formulario de edición.</td></tr>
+      <tr><td><b>Botones de acción</b></td><td>Las acciones principales están arriba a la derecha; las acciones por fila aparecen como íconos o botones pequeños.</td></tr>
+      <tr><td><b>Mensajes emergentes</b></td><td>Confirman un guardado o explican un error. Los errores de validación aparecen junto al campo o en un recuadro rojo.</td></tr>
+      <tr><td><b>Confirmaciones</b></td><td>Las acciones delicadas (anular, eliminar, conciliar) piden confirmación y, en algunos casos, escribir una palabra exacta.</td></tr>
+    </tbody>
+  </table>
+  <p>Los valores monetarios se muestran sin decimales y con separador de miles. Las fechas se muestran como <b>dd/mm/aaaa</b>; cuando hay hora, como <b>dd/mm/aaaa hh:mm</b>.</p>
+
+  <h2>3.5 Buscador global</h2>
+  <ol class="steps">
+    <li>Escriba el número de operación, el recibo, el nombre del cliente o la placa.</li>
+    <li>Presione <b>Enter</b>. La aplicación abre <b>Operaciones</b> con el filtro aplicado.</li>
+    <li>Si no hay resultados, borre el filtro con <b>Limpiar</b> y verifique la ortografía o la placa.</li>
+  </ol>
+  <div class="callout note">
+    <span class="title">Nota</span>
+    <p>El buscador global no busca dentro de clientes ni vehículos de forma independiente: siempre lleva a la lista de operaciones. Para buscar un cliente o un vehículo sin operaciones, use sus módulos correspondientes.</p>
+  </div>
+
+  <h2>3.6 Notificaciones del sistema</h2>
+  <p>Una vez al día, la aplicación puede mostrar una notificación de Windows con el resumen de vencimientos. Si no desea verla, puede desactivar las notificaciones de la aplicación desde la configuración de Windows; el contador y la pantalla de Alertas seguirán funcionando.</p>
+</section>
+
+<!-- ================= 4. TABLERO ================= -->
+<section class="chapter" id="tablero">
+  <h1><span class="num">4</span> Tablero</h1>
+
+  <p>El <b>Tablero</b> es la pantalla de inicio. Resume la operación del mes, la cartera pendiente, los vencimientos y la actividad reciente. Es el punto de partida recomendado para la jornada.</p>
+  <figure>
+    <img src="img/03-tablero.png" alt="Pantalla principal del tablero con indicadores y actividad reciente">
+    <figcaption><span class="fig-num">Figura 3.</span> Tablero con indicadores del mes, cartera, vencimientos y movimientos recientes.</figcaption>
+  </figure>
+
+  <h2>4.1 Indicadores del mes</h2>
+  <table>
+    <thead><tr><th style="width:30%">Indicador</th><th>Qué significa</th></tr></thead>
+    <tbody>
+      <tr><td><b>Operaciones del mes</b></td><td>Cantidad de operaciones creadas en el mes seleccionado. La variación se compara con el mes anterior.</td></tr>
+      <tr><td><b>Ingresos del mes</b></td><td>Suma de la liquidación (conceptos de cobro) de las operaciones del mes, sin contar las anuladas.</td></tr>
+      <tr><td><b>Egresos del mes</b></td><td>Suma de los egresos registrados en el mes, sin contar los anulados.</td></tr>
+      <tr><td><b>Utilidad del mes</b></td><td>Ingresos menos egresos. Si es negativa, se muestra en rojo.</td></tr>
+    </tbody>
+  </table>
+  <p>Use las flechas junto al título para cambiar de mes. El botón <b>Actualizar</b> vuelve a consultar los datos; <b>Nueva operación</b> abre el formulario de registro.</p>
+
+  <h2>4.2 Avisos del tablero</h2>
+  <p>Cuando hay situaciones que requieren atención, aparecen recuadros sobre los indicadores. Los más frecuentes son:</p>
+  <ul>
+    <li><b>Servicios vencidos o próximos:</b> incluye el botón <b>Ver alertas</b>.</li>
+    <li><b>Operaciones históricas sin conciliar:</b> incluye el botón <b>Revisar</b>, que lleva a Mantenimiento.</li>
+    <li><b>Duplicados detectados:</b> sugiere revisar Mantenimiento antes de seguir operando.</li>
+  </ul>
+
+  <h2>4.3 Ingresos y egresos de los últimos 12 meses</h2>
+  <p>El gráfico compara los ingresos y los egresos de cada mes. Pase el cursor sobre las barras para ver los valores. Sirve para detectar meses atípicos, caídas de recaudo o picos de gastos.</p>
+
+  <h2>4.4 Cartera pendiente</h2>
+  <p>La tarjeta <b>Cartera pendiente</b> muestra el saldo que aún deben los clientes en operaciones activas. También indica cuántas operaciones tienen saldo, cuántas están conciliadas y cuánto se recaudó en el mes.</p>
+  <ul>
+    <li><b>Operaciones activas sin conciliar:</b> son las que tienen saldo pendiente y no se han marcado como conciliadas.</li>
+    <li><b>Conciliadas:</b> operaciones históricas que se dieron por cobradas o pagadas. No suman a la cartera.</li>
+    <li><b>Recaudado:</b> pagos registrados en el mes, independientemente de la fecha de la operación.</li>
+  </ul>
+  <div class="callout note">
+    <span class="title">Nota</span>
+    <p>Una operación anulada no suma a los indicadores ni a la cartera. Una operación histórica conciliada tampoco suma a la cartera, aunque sí forma parte del histórico acumulado.</p>
+  </div>
+
+  <h2>4.5 Últimas operaciones y vencimientos</h2>
+  <p><b>Últimas operaciones</b> muestra los movimientos más recientes con su número, cliente, placa, estado e ingresos. Haga clic en una fila para abrir el detalle.</p>
+  <p><b>Vencimientos</b> resume los servicios vencidos, los que vencen hoy o en los próximos 7 días y los de los próximos 30 días. La lista inferior permite abrir la alerta o enviar el recordatorio.</p>
+
+  <h2>4.6 Top conceptos, últimos pagos e histórico</h2>
+  <ul>
+    <li><b>Top conceptos:</b> los conceptos de cobro con mayor valor en el año.</li>
+    <li><b>Últimos pagos:</b> recaudos recientes con cliente, medio de pago y valor.</li>
+    <li><b>Histórico acumulado:</b> total de ingresos, egresos y utilidad de toda la base, sin contar operaciones anuladas.</li>
+  </ul>
+
+  <h2>4.7 Rutina recomendada</h2>
+  <ol class="steps">
+    <li>Revise los avisos y el contador de alertas.</li>
+    <li>Confirme que la base esté conectada.</li>
+    <li>Abra las alertas críticas y contacte a los clientes.</li>
+    <li>Registre los pagos y egresos del día.</li>
+    <li>Antes de cerrar, verifique que no queden operaciones en <b>Borrador</b> sin liquidar.</li>
+  </ol>
+</section>
+
+<!-- ================= 5. OPERACIONES ================= -->
+<section class="chapter" id="operaciones">
+  <h1><span class="num">5</span> Operaciones</h1>
+
+  <p>Una <b>operación</b> es el expediente de un trámite: reúne el cliente, el vehículo, los trámites solicitados, la liquidación de conceptos, los pagos recibidos, los egresos asociados y su estado. Es el módulo central del sistema.</p>
+
+  <h2>5.1 Flujo recomendado de una operación</h2>
+  <ol class="steps">
+    <li><b>Registre el cliente y el vehículo</b> (o créelos desde el mismo formulario de la operación).</li>
+    <li><b>Cree la operación</b> con la fecha, el cliente, la placa y los trámites.</li>
+    <li><b>Liquide los conceptos</b> que se van a cobrar: departamental, municipal, traspaso, levante, retención, servicio, envío u otros.</li>
+    <li><b>Registre los pagos</b> a medida que el cliente paga, indicando medio de pago y referencia.</li>
+    <li><b>Registre los egresos</b> que genere el trámite: impuestos, improntas, gestor, envío, devolución u otros.</li>
+    <li><b>Actualice el estado</b> a En proceso o Finalizado según avance el trámite.</li>
+    <li><b>Programe el vencimiento</b> del servicio para el próximo año y haga seguimiento en Alertas.</li>
+  </ol>
+
+  <h2>5.2 Estados de una operación</h2>
+  <table>
+    <thead><tr><th style="width:22%">Estado</th><th>Cuándo usarlo</th></tr></thead>
+    <tbody>
+      <tr><td><b>Borrador</b></td><td>Cuando aún faltan datos y no se quiere dar por iniciada la operación.</td></tr>
+      <tr><td><b>Pendiente</b></td><td>Estado inicial normal. El trámite está registrado y a la espera de gestión o pago.</td></tr>
+      <tr><td><b>En proceso</b></td><td>El trámite ya se está gestionando ante el organismo o el área correspondiente.</td></tr>
+      <tr><td><b>Finalizado</b></td><td>El trámite terminó. Puede conservar saldo pendiente si aún falta cobrar.</td></tr>
+      <tr><td><b>Anulado</b></td><td>La operación se canceló con un motivo. No se edita, no admite pagos ni liquidación y no suma a los indicadores.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout note">
+    <span class="title">Nota</span>
+    <p>El estado <b>Anulado</b> no se elige en el formulario: se aplica con el botón <b>Anular</b> del detalle, que exige un motivo. Una operación anulada permanece en el historial para conservar la trazabilidad.</p>
+  </div>
+
+  <h2>5.3 Listado de operaciones</h2>
+  <figure>
+    <img src="img/04-operaciones.png" alt="Listado de operaciones con filtros y estados">
+    <figcaption><span class="fig-num">Figura 4.</span> Historial de operaciones con búsqueda, filtros por estado y rango de fechas.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Buscador:</b> número de operación, recibo, cliente o placa.</li>
+    <li><b>Estado:</b> Todos, Pendiente, En proceso, Finalizado, Anulado o Borrador.</li>
+    <li><b>Desde / Hasta:</b> rango de fechas de la operación.</li>
+    <li><b>Limpiar:</b> borra todos los filtros y vuelve a la primera página.</li>
+  </ul>
+  <p>La tabla muestra número y fecha, cliente y origen, placa, trámites, cobros, saldo, estado y acción. Las etiquetas <b>Sistema</b> e <b>Histórico</b> indican el origen; <b>Conciliada</b> aparece en operaciones históricas dadas por cobradas. El ícono de reloj junto a la fecha indica una <b>fecha estimada</b> asignada durante la importación.</p>
+  <p>Haga clic en cualquier fila para abrir el detalle. Use <b>Nueva operación</b> para registrar un trámite.</p>
+
+  <h2>5.4 Crear una operación</h2>
+  <figure>
+    <img src="img/05-nueva-operacion.png" alt="Formulario de nueva operación">
+    <figcaption><span class="fig-num">Figura 5.</span> Formulario de nueva operación con datos generales, comprador, trámites y observaciones.</figcaption>
+  </figure>
+  <table>
+    <thead><tr><th style="width:28%">Campo</th><th>Qué hacer</th></tr></thead>
+    <tbody>
+      <tr><td><b>Fecha</b> *</td><td>Fecha del trámite. Se propone la fecha de hoy. Es obligatoria.</td></tr>
+      <tr><td><b>Estado</b></td><td>Por defecto, <b>Pendiente</b>. Puede cambiarlo después.</td></tr>
+      <tr><td><b>Cliente / vendedor</b></td><td>Busque por nombre, documento o teléfono. Si no existe, elija <b>Crear cliente «…»</b>. Aunque es opcional, se recomienda registrarlo para poder programar alertas.</td></tr>
+      <tr><td><b>Vehículo (placa)</b></td><td>Busque por placa o cree el vehículo desde aquí. La placa se convierte a mayúsculas.</td></tr>
+      <tr><td><b>Organismo de tránsito</b></td><td>Opcional. Busque o cree el organismo.</td></tr>
+      <tr><td><b>Recibo</b></td><td>Número de recibo, si existe. Se conserva tal como se escriba.</td></tr>
+      <tr><td><b>Comprador</b></td><td>Opcional. Nombre, documento y teléfono del comprador del vehículo.</td></tr>
+      <tr><td><b>Trámites</b></td><td>Marque uno o varios: SOAT, Traspaso, Impuestos, Levante, Traslado, Radicación, Revocatoria, Comparendos, Duplicado de placas, Refrendación, Cancelación, Licencia de conducción, Hoja de vida u Otro.</td></tr>
+      <tr><td><b>Observaciones</b></td><td>Notas internas de la operación. No se imprimen en el recibo del cliente.</td></tr>
+    </tbody>
+  </table>
+  <ol class="steps">
+    <li>Complete como mínimo la fecha. Si no selecciona cliente, la operación se guarda como <b>Sin cliente</b>.</li>
+    <li>Marque los trámites. El contador de la tarjeta muestra cuántos seleccionó.</li>
+    <li>Pulse <b>Crear operación</b>. El sistema asigna un número consecutivo y abre el detalle.</li>
+    <li>Si necesita corregir algo, use <b>Editar</b> en el detalle o <b>Cancelar</b> para volver.</li>
+  </ol>
+  <div class="callout tip">
+    <span class="title">Consejo</span>
+    <p>Registre siempre cliente y vehículo antes de liquidar. Sin cliente no es posible programar el vencimiento ni enviar recordatorios; sin vehículo, la alerta queda asociada solo al cliente.</p>
+  </div>
+  <div class="callout note">
+    <span class="title">Creación rápida</span>
+    <p>Al crear un cliente o un vehículo desde el buscador, solo se piden los datos mínimos. Después puede completar el resto en los módulos <b>Clientes</b> y <b>Vehículos</b>.</p>
+  </div>
+  <h2>5.5 Detalle de la operación</h2>
+  <figure>
+    <img src="img/06-detalle-operacion.png" alt="Detalle de una operación con liquidación, pagos y egresos">
+    <figcaption><span class="fig-num">Figura 6.</span> Detalle de la operación: resumen financiero, liquidación, pagos y egresos.</figcaption>
+  </figure>
+  <p>El detalle reúne toda la información de la operación. En la cabecera verá el número, la fecha, el cliente y los botones <b>Programar vencimiento</b>, <b>Editar</b>, <b>Anular</b> y <b>Actualizar</b>.</p>
+  <table>
+    <thead><tr><th style="width:26%">Indicador</th><th>Cálculo</th></tr></thead>
+    <tbody>
+      <tr><td><b>Cobros</b></td><td>Suma de la liquidación por conceptos.</td></tr>
+      <tr><td><b>Pagos</b></td><td>Suma de los pagos activos (no anulados).</td></tr>
+      <tr><td><b>Saldo</b></td><td>Cobros menos pagos. Si es mayor que cero, se muestra en ámbar.</td></tr>
+      <tr><td><b>Egresos</b></td><td>Suma de los egresos activos asociados a la operación.</td></tr>
+      <tr><td><b>Utilidad</b></td><td>Cobros menos egresos, sin descontar los pagos.</td></tr>
+    </tbody>
+  </table>
+  <p>Debajo encontrará los datos del cliente, vehículo, organismo y trámites, además del origen, el recibo y las observaciones. Si la operación está anulada, verá el motivo y no podrá editarla.</p>
+
+  <h2>5.6 Liquidación de conceptos</h2>
+  <p>La liquidación define <b>cuánto se cobra</b> por la operación. Cada fila corresponde a un concepto del catálogo; escriba el valor en la columna <b>Valor</b>. Los conceptos disponibles son:</p>
+  <ul class="cols-3">
+    <li>Departamental</li>
+    <li>Municipal</li>
+    <li>Traspaso</li>
+    <li>Levante</li>
+    <li>Retención</li>
+    <li>Servicio</li>
+    <li>Envío</li>
+    <li>Otros</li>
+  </ul>
+  <ol class="steps">
+    <li>Escriba los valores. Puede dejar en blanco o en cero los conceptos que no apliquen.</li>
+    <li>Verifique el <b>Total liquidado</b> en la parte inferior.</li>
+    <li>Pulse <b>Guardar liquidación</b>. El resumen de cobros y el saldo se actualizan de inmediato.</li>
+  </ol>
+  <div class="callout warning">
+    <span class="title">Importante</span>
+    <p>Si reduce la liquidación por debajo de lo ya pagado, el sistema puede rechazar el cambio o dejar un saldo a favor. Revise los pagos antes de modificar una liquidación ya cobrada.</p>
+  </div>
+
+  <h2>5.7 Registrar pagos</h2>
+  <p>Los pagos representan el dinero recibido del cliente. Se registran desde el detalle con el botón <b>Registrar pago</b>, disponible mientras la operación no esté anulada y tenga saldo pendiente.</p>
+  <table>
+    <thead><tr><th style="width:26%">Campo</th><th>Qué ingresar</th></tr></thead>
+    <tbody>
+      <tr><td><b>Valor</b> *</td><td>Monto recibido. Se propone el saldo pendiente. No puede superar ese saldo.</td></tr>
+      <tr><td><b>Medio de pago</b> *</td><td>Efectivo, Transferencia, Nequi, Consignación u Otro.</td></tr>
+      <tr><td><b>Fecha</b> *</td><td>Fecha y hora del pago. Se propone el momento actual.</td></tr>
+      <tr><td><b>Referencia</b></td><td>Número de transferencia, comprobante o dato de soporte.</td></tr>
+      <tr><td><b>Observación</b></td><td>Detalle opcional.</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>Si intenta registrar un valor mayor al saldo, la aplicación muestra un error y no guarda el pago.</li>
+    <li>Puede registrar varios pagos parciales hasta completar el saldo.</li>
+    <li>Para corregir un pago, use <b>Anular</b> en la fila del pago. Se pedirá un motivo de mínimo 3 caracteres; el pago queda en el historial como anulado y deja de sumar.</li>
+    <li>En una operación histórica <b>conciliada</b>, el botón de pago está habilitado si tiene saldo. Al registrar el primer pago, la operación pasa a gestionarse activamente en el sistema.</li>
+  </ul>
+
+  <h2>5.8 Registrar egresos de la operación</h2>
+  <p>Los egresos son los gastos que genera el trámite. Se registran con <b>Registrar egreso</b> y quedan asociados a la operación.</p>
+  <table>
+    <thead><tr><th style="width:26%">Campo</th><th>Qué ingresar</th></tr></thead>
+    <tbody>
+      <tr><td><b>Concepto</b> *</td><td>IMPUESTOS_PAGOS, IMPRONTAS, GESTOR, ENVIO, DEVOLUCION u OTROS.</td></tr>
+      <tr><td><b>Valor</b> *</td><td>Monto del gasto. Debe ser mayor que cero.</td></tr>
+      <tr><td><b>Fecha</b> *</td><td>Fecha del egreso.</td></tr>
+      <tr><td><b>Beneficiario</b></td><td>Persona o entidad que recibe el dinero.</td></tr>
+      <tr><td><b>Referencia</b></td><td>Comprobante, factura o número de operación bancaria.</td></tr>
+      <tr><td><b>Observación</b></td><td>Detalle opcional.</td></tr>
+    </tbody>
+  </table>
+  <p>Los egresos anulados no suman a la utilidad ni a los reportes. Para anular uno, use el botón <b>Anular</b> de la fila y escriba el motivo.</p>
+
+  <h2>5.9 Editar y anular una operación</h2>
+  <p><b>Editar</b> abre el mismo formulario de creación con los datos cargados. Los cambios se guardan con <b>Guardar cambios</b>. No es posible editar una operación anulada.</p>
+  <p><b>Anular</b> cancela la operación. El sistema pide un motivo de mínimo 3 caracteres y lo guarda en el historial. La operación:</p>
+  <ul>
+    <li>Queda con estado <b>Anulado</b> y se muestra con una etiqueta roja.</li>
+    <li>No se puede editar, liquidar ni recibir pagos nuevos.</li>
+    <li>No suma a los indicadores, la cartera ni los reportes.</li>
+    <li>Conserva sus pagos y egresos históricos para auditoría.</li>
+  </ul>
+  <div class="callout danger">
+    <span class="title">Precaución</span>
+    <p>La anulación no se puede deshacer desde la interfaz. Antes de confirmar, verifique que sea la operación correcta y que el motivo sea claro. Si anuló por error, contacte al administrador o al responsable técnico.</p>
+  </div>
+
+  <h2>5.10 Programar el vencimiento</h2>
+  <p>El botón <b>Programar vencimiento</b> abre el módulo de Alertas con el cliente, el vehículo y un servicio sugerido según los trámites de la operación. La fecha se propone un año después de la fecha base.</p>
+  <ol class="steps">
+    <li>Revise el servicio sugerido y cámbielo si es necesario.</li>
+    <li>Confirme la fecha de vencimiento y los días de aviso.</li>
+    <li>Verifique o complete el teléfono de contacto.</li>
+    <li>Guarde la alerta. Aparecerá en la lista de Alertas y en el contador del menú cuando se acerque la fecha.</li>
+  </ol>
+  <p>Este botón solo aparece si la operación tiene cliente y no está anulada. Si no lo ve, primero asocie un cliente a la operación.</p>
+
+  <h2>5.11 Buenas prácticas</h2>
+  <ul class="checklist">
+    <li>Registre la operación el mismo día en que recibe el trámite.</li>
+    <li>Liquide antes de recibir el primer pago y verifique el total con el cliente.</li>
+    <li>Use la referencia del pago para facilitar conciliaciones bancarias.</li>
+    <li>No anule para corregir: edite si es un error de datos; anule solo si el trámite se canceló.</li>
+    <li>Actualice el estado a Finalizado cuando termine el trámite, aunque quede saldo.</li>
+    <li>Programe el vencimiento antes de archivar la operación.</li>
+  </ul>
+</section>
+
+<!-- ================= 6. CLIENTES ================= -->
+<section class="chapter" id="clientes">
+  <h1><span class="num">6</span> Clientes</h1>
+
+  <p>El módulo <b>Clientes</b> es el directorio de personas y empresas atendidas. Un cliente puede ser el propietario del vehículo, el vendedor o el comprador. Los datos de contacto se usan para los recordatorios de WhatsApp.</p>
+  <figure>
+    <img src="img/07-clientes.png" alt="Directorio de clientes con búsqueda y datos de contacto">
+    <figcaption><span class="fig-num">Figura 7.</span> Directorio de clientes con documento, teléfono y ciudad.</figcaption>
+  </figure>
+
+  <h2>6.1 Buscar y consultar</h2>
+  <ul>
+    <li>Use el buscador por <b>nombre, documento, correo o teléfono</b>.</li>
+    <li>La tabla muestra nombre y correo, documento con tipo, teléfono, ciudad y acciones.</li>
+    <li>Haga clic en una fila o en el botón de edición para abrir el cliente.</li>
+    <li>El contador superior indica cuántos clientes hay registrados.</li>
+  </ul>
+
+  <h2>6.2 Crear o editar un cliente</h2>
+  <p>Pulse <b>Nuevo cliente</b> o abra uno existente. El único campo obligatorio es el <b>Nombre</b>.</p>
+  <table>
+    <thead><tr><th style="width:28%">Campo</th><th>Qué ingresar</th></tr></thead>
+    <tbody>
+      <tr><td><b>Nombre</b> *</td><td>Nombre completo o razón social. Mínimo 2 caracteres.</td></tr>
+      <tr><td><b>Tipo de documento</b></td><td>Sin especificar, Cédula de ciudadanía, NIT, Cédula de extranjería, Pasaporte o Tarjeta de identidad.</td></tr>
+      <tr><td><b>Documento</b></td><td>Número del documento, sin puntos ni guiones.</td></tr>
+      <tr><td><b>Teléfono</b></td><td>Número de contacto. Se recomienda incluir el celular para los recordatorios.</td></tr>
+      <tr><td><b>Correo</b></td><td>Correo electrónico. El sistema valida el formato si se escribe.</td></tr>
+      <tr><td><b>Ciudad</b></td><td>Ciudad de residencia o de la empresa.</td></tr>
+      <tr><td><b>Dirección</b></td><td>Dirección física.</td></tr>
+      <tr><td><b>Observaciones</b></td><td>Notas internas del cliente.</td></tr>
+    </tbody>
+  </table>
+  <ol class="steps">
+    <li>Escriba al menos el nombre.</li>
+    <li>Complete los datos de contacto.</li>
+    <li>Pulse <b>Guardar</b>. El cliente queda disponible de inmediato en los buscadores de operaciones y alertas.</li>
+  </ol>
+
+  <h2>6.3 Recomendaciones</h2>
+  <ul>
+    <li>Antes de crear un cliente, búsquelo por documento o teléfono para evitar duplicados.</li>
+    <li>Escriba el documento sin puntos, para que las búsquedas coincidan.</li>
+    <li>Use el campo <b>Observaciones</b> para preferencias de contacto o información relevante.</li>
+    <li>Si un cliente cambia de teléfono, actualícelo aquí: las alertas nuevas tomarán el número registrado.</li>
+  </ul>
+  <div class="callout note">
+    <span class="title">Nota</span>
+    <p>El sistema no impone unicidad sobre el documento: dos clientes pueden quedar con el mismo número si se crean por error. La prevención depende de la búsqueda previa y de la revisión periódica del directorio.</p>
+  </div>
+</section>
+
+<!-- ================= 7. VEHÍCULOS ================= -->
+<section class="chapter" id="vehiculos">
+  <h1><span class="num">7</span> Vehículos</h1>
+
+  <p>El módulo <b>Vehículos</b> administra los automotores identificados por <b>placa</b>. La placa es única en todo el sistema y se usa para asociar operaciones, alertas y búsquedas.</p>
+  <figure>
+    <img src="img/08-vehiculos.png" alt="Listado de vehículos con placa, marca, año y clase">
+    <figcaption><span class="fig-num">Figura 8.</span> Vehículos registrados con placa, marca, línea, año y clase.</figcaption>
+  </figure>
+
+  <h2>7.1 Buscar y consultar</h2>
+  <ul>
+    <li>Busque por <b>placa, marca, línea o VIN</b>.</li>
+    <li>La tabla muestra placa, marca y línea, año, clase, cantidad de operaciones y acción.</li>
+    <li>Haga clic en la fila para editar el vehículo.</li>
+    <li>El número de la columna <b>Operaciones</b> indica cuántas operaciones usan ese vehículo.</li>
+  </ul>
+
+  <h2>7.2 Crear o editar un vehículo</h2>
+  <table>
+    <thead><tr><th style="width:28%">Campo</th><th>Qué ingresar</th></tr></thead>
+    <tbody>
+      <tr><td><b>Placa</b> *</td><td>Placa del vehículo. Se convierte automáticamente a mayúsculas. Máximo 10 caracteres en pantalla y 15 en la base.</td></tr>
+      <tr><td><b>Año</b></td><td>Año del modelo, entre 1950 y 2100.</td></tr>
+      <tr><td><b>Marca</b></td><td>Marca del vehículo.</td></tr>
+      <tr><td><b>Línea</b></td><td>Línea o referencia comercial.</td></tr>
+      <tr><td><b>Modelo</b></td><td>Modelo o versión.</td></tr>
+      <tr><td><b>VIN</b></td><td>Número de identificación vehicular.</td></tr>
+      <tr><td><b>Clase</b></td><td>Clase del vehículo (automóvil, camioneta, motocicleta, etc.).</td></tr>
+      <tr><td><b>Servicio</b></td><td>Tipo de servicio (particular, público, oficial).</td></tr>
+      <tr><td><b>Observaciones</b></td><td>Notas internas.</td></tr>
+    </tbody>
+  </table>
+  <ol class="steps">
+    <li>Escriba la placa. Es obligatoria y no puede repetirse.</li>
+    <li>Complete los datos conocidos; los demás pueden quedar vacíos.</li>
+    <li>Pulse <b>Guardar</b>.</li>
+  </ol>
+  <div class="callout warning">
+    <span class="title">Importante</span>
+    <p>Si la placa ya existe, el sistema muestra un error de duplicado. Búsquela y edite el registro existente en lugar de crear uno nuevo. Las placas se normalizan en mayúsculas y sin espacios al guardar.</p>
+  </div>
+</section>
+
+<!-- ================= 8. ALERTAS ================= -->
+<section class="chapter" id="alertas">
+  <h1><span class="num">8</span> Alertas y vencimientos</h1>
+
+  <p>El módulo <b>Alertas</b> permite programar los servicios que vencen, contactar al cliente con anticipación y llevar el seguimiento de la renovación. Es la herramienta clave para evitar que un cliente quede sin SOAT, tecnomecánica o impuestos.</p>
+  <figure>
+    <img src="img/09-alertas.png" alt="Pantalla de alertas con indicadores, pestañas y lista de vencimientos">
+    <figcaption><span class="fig-num">Figura 9.</span> Alertas de vencimiento con indicadores, pestañas de seguimiento y acciones por cliente.</figcaption>
+  </figure>
+
+  <h2>8.1 Indicadores</h2>
+  <table>
+    <thead><tr><th style="width:30%">Indicador</th><th>Qué muestra</th></tr></thead>
+    <tbody>
+      <tr><td><b>Vencidos</b></td><td>Servicios cuya fecha de vencimiento ya pasó y siguen pendientes o contactados.</td></tr>
+      <tr><td><b>Vencen hoy</b></td><td>Servicios que vencen en la fecha actual.</td></tr>
+      <tr><td><b>Próximos 7 días</b></td><td>Servicios que vencen dentro de los próximos siete días.</td></tr>
+      <tr><td><b>Próximos 30 días</b></td><td>Servicios que vencen dentro de los próximos treinta días.</td></tr>
+    </tbody>
+  </table>
+  <p>Debajo se resume cuántos están contactados y cuántos se renovaron en el mes. Los avisos superiores permiten ir directamente a los vencidos o a los próximos 7 días.</p>
+
+  <h2>8.2 Pestañas de seguimiento</h2>
+  <table>
+    <thead><tr><th style="width:26%">Pestaña</th><th>Qué incluye</th></tr></thead>
+    <tbody>
+      <tr><td><b>Activos</b></td><td>Alertas pendientes y contactadas. Es la vista de trabajo diaria.</td></tr>
+      <tr><td><b>Vencidos</b></td><td>Solo las que ya vencieron.</td></tr>
+      <tr><td><b>Vencen hoy</b></td><td>Solo las que vencen el día de hoy.</td></tr>
+      <tr><td><b>Próximos 7 días</b></td><td>Las que vencen de aquí a siete días.</td></tr>
+      <tr><td><b>Próximos 30 días</b></td><td>Las que vencen de aquí a treinta días.</td></tr>
+      <tr><td><b>Contactados</b></td><td>Alertas en las que ya se envió o registró un contacto.</td></tr>
+      <tr><td><b>Renovados</b></td><td>Servicios marcados como renovados.</td></tr>
+      <tr><td><b>Descartados</b></td><td>Alertas cerradas con un motivo, fuera de la gestión activa.</td></tr>
+      <tr><td><b>Todos</b></td><td>Todas las alertas, sin importar el estado.</td></tr>
+    </tbody>
+  </table>
+  <p>El buscador filtra por cliente, placa, servicio o teléfono. El botón <b>Nuevo vencimiento</b> abre el formulario de programación.</p>
+
+  <h2>8.3 Programar un vencimiento</h2>
+  <table>
+    <thead><tr><th style="width:30%">Campo</th><th>Qué ingresar</th></tr></thead>
+    <tbody>
+      <tr><td><b>Cliente</b> *</td><td>Busque por nombre, documento o teléfono. Es obligatorio.</td></tr>
+      <tr><td><b>Vehículo</b></td><td>Opcional. Busque por placa si el servicio está asociado a un vehículo.</td></tr>
+      <tr><td><b>Servicio</b> *</td><td>SOAT, Tecnomecánica, Impuestos vehiculares, Licencia de conducción, Traspaso u Otro.</td></tr>
+      <tr><td><b>Detalle</b></td><td>Descripción opcional, por ejemplo «SOAT todo riesgo».</td></tr>
+      <tr><td><b>Fecha de vencimiento</b> *</td><td>Fecha en la que vence el servicio.</td></tr>
+      <tr><td><b>Avisar con anticipación</b></td><td>Días antes del vencimiento en que debe aparecer el aviso. Entre 0 y 365; por defecto, 30.</td></tr>
+      <tr><td><b>Teléfono de contacto</b></td><td>Opcional. Si se deja vacío, se usa el teléfono registrado del cliente.</td></tr>
+      <tr><td><b>Notas</b></td><td>Información adicional para el seguimiento.</td></tr>
+    </tbody>
+  </table>
+  <ol class="steps">
+    <li>Seleccione el cliente. Si viene de una operación, los datos llegan precargados.</li>
+    <li>Elija el servicio y confirme la fecha de vencimiento.</li>
+    <li>Ajuste los días de aviso según la anticipación con la que quiera contactar.</li>
+    <li>Guarde con <b>Programar vencimiento</b>.</li>
+  </ol>
+  <div class="callout note">
+    <span class="title">Duplicados</span>
+    <p>No se puede programar dos veces el mismo servicio para el mismo cliente, vehículo y fecha. Si ya existe, edite la alerta existente en lugar de crear una nueva.</p>
+  </div>
+
+  <h2>8.4 Enviar un recordatorio por WhatsApp</h2>
+  <p>En cada fila, el botón <b>Enviar recordatorio</b> abre una ventana con el mensaje propuesto, el teléfono y las opciones para copiar o abrir WhatsApp.</p>
+  <div class="callout note">
+    <span class="title">Mensaje sugerido</span>
+    <p>«Hola [nombre], le saludamos de Sistema Seguro. Le recordamos que el servicio de [servicio] del vehículo [placa] vence el [fecha]. Podemos ayudarle a renovarlo y evitar contratiempos. ¿Desea que le agendemos la renovación?»</p>
+  </div>
+  <ul>
+    <li>Puede editar el mensaje antes de enviarlo.</li>
+    <li><b>Copiar mensaje</b> lo lleva al portapapeles; <b>Abrir WhatsApp</b> abre el navegador con el chat y el texto.</li>
+    <li>El teléfono se normaliza: si tiene 10 dígitos se agrega el indicativo 57; si ya empieza por 57 y tiene 12, se conserva. Números con menos de 7 dígitos no se aceptan.</li>
+    <li>Al enviar o cerrar el recordatorio, la alerta puede quedar marcada como <b>Contactado</b> para que no se pierda el seguimiento.</li>
+  </ul>
+
+  <h2>8.5 Renovar un servicio</h2>
+  <p>Cuando el cliente renueva, use el botón <b>Marcar renovado</b>. Se abre una ventana con el vencimiento actual y la opción de programar el próximo.</p>
+  <ol class="steps">
+    <li>Verifique el cliente, la placa y el servicio.</li>
+    <li>Deje marcada la opción <b>Programar el próximo vencimiento</b> si desea crear la alerta del año siguiente.</li>
+    <li>Confirme la <b>Próxima fecha de vencimiento</b>. Se propone el siguiente aniversario posterior a hoy.</li>
+    <li>Agregue notas si es necesario y pulse <b>Marcar renovado</b>.</li>
+  </ol>
+  <p>La alerta actual queda como <b>Renovado</b> y, si lo indicó, se crea una nueva alerta <b>Pendiente</b> para el mismo cliente, vehículo y servicio.</p>
+
+  <h2>8.6 Editar, descartar y reabrir</h2>
+  <ul>
+    <li><b>Editar:</b> cambia servicio, fecha, aviso, teléfono o notas. Disponible en alertas pendientes, contactadas, renovadas y descartadas.</li>
+    <li><b>Marcar pendiente:</b> devuelve una alerta contactada al estado pendiente.</li>
+    <li><b>Descartar:</b> cierra la alerta con un motivo de mínimo 3 caracteres. Deja de aparecer en las vistas activas, pero se conserva en <b>Descartados</b>.</li>
+    <li><b>Reabrir:</b> devuelve una alerta descartada a la gestión activa.</li>
+  </ul>
+
+  <h2>8.7 Avisos y rutina</h2>
+  <p>La aplicación muestra un aviso de escritorio una vez al día cuando hay servicios vencidos o próximos a vencer. El contador del menú se actualiza cada minuto.</p>
+  <ol class="steps">
+    <li>Revise <b>Vencidos</b> y <b>Vencen hoy</b> al iniciar la jornada.</li>
+    <li>Contacte a los clientes de <b>Próximos 7 días</b>.</li>
+    <li>Registre el contacto y envíe el recordatorio por WhatsApp.</li>
+    <li>Cuando renueven, marque la alerta y programe el próximo año.</li>
+    <li>Descarte solo las alertas que realmente no aplican, con un motivo claro.</li>
+  </ol>
+</section>
+
+<!-- ================= 9. EGRESOS ================= -->
+<section class="chapter" id="egresos">
+  <h1><span class="num">9</span> Egresos</h1>
+
+  <p>El módulo <b>Egresos</b> registra las salidas de dinero de la oficina: impuestos, improntas, pagos a gestores, envíos, devoluciones y otros gastos. Un egreso puede estar asociado a una operación o quedar como gasto general.</p>
+  <figure>
+    <img src="img/10-egresos.png" alt="Listado de egresos con total filtrado, conceptos y valores">
+    <figcaption><span class="fig-num">Figura 10.</span> Egresos registrados con filtros por concepto y rango de fechas.</figcaption>
+  </figure>
+
+  <h2>9.1 Indicadores y filtros</h2>
+  <ul>
+    <li><b>Total filtrado:</b> suma de los egresos que cumplen los filtros actuales.</li>
+    <li><b>Registros:</b> cantidad de egresos encontrados.</li>
+    <li><b>Promedio:</b> valor promedio por egreso.</li>
+    <li><b>Buscador:</b> concepto, beneficiario, referencia, número de operación o placa.</li>
+    <li><b>Concepto:</b> todos o uno específico.</li>
+    <li><b>Desde / Hasta:</b> rango de fechas. Use <b>Limpiar</b> para restablecer.</li>
+  </ul>
+  <p>La tabla muestra fecha, concepto, operación asociada, beneficiario, referencia, valor y la acción para anular.</p>
+
+  <h2>9.2 Registrar un egreso</h2>
+  <ol class="steps">
+    <li>Pulse <b>Nuevo egreso</b>.</li>
+    <li>Seleccione el <b>Concepto</b>: IMPUESTOS_PAGOS, IMPRONTAS, GESTOR, ENVIO, DEVOLUCION u OTROS.</li>
+    <li>Escriba el <b>Valor</b>. Debe ser mayor que cero.</li>
+    <li>Confirme la <b>Fecha</b>.</li>
+    <li>Opcionalmente, indique el <b>Beneficiario</b>, la <b>Operación asociada</b>, la <b>Referencia</b> y una <b>Observación</b>.</li>
+    <li>Pulse <b>Guardar</b>.</li>
+  </ol>
+  <div class="callout note">
+    <span class="title">Egreso general u operación</span>
+    <p>Si asocia una operación, el egreso también aparece en el detalle de esa operación y afecta su utilidad. Si lo deja sin operación, se contabiliza como gasto general de la oficina. Use la operación asociada cuando el gasto corresponda a un trámite específico.</p>
+  </div>
+
+  <h2>9.3 Anular un egreso</h2>
+  <p>Use el botón <b>Anular</b> de la fila. Se pedirá un motivo de mínimo 3 caracteres. El egreso queda en el historial como anulado y deja de contar en la utilidad y en los reportes.</p>
+  <div class="callout warning">
+    <span class="title">Importante</span>
+    <p>Anular no elimina el registro: conserva la trazabilidad. Si el valor fue incorrecto, anule y registre uno nuevo con el valor correcto. No use la anulación para ocultar gastos reales.</p>
+  </div>
+
+  <h2>9.4 Buenas prácticas</h2>
+  <ul class="checklist">
+    <li>Registre el egreso el mismo día en que sale el dinero.</li>
+    <li>Asocie la operación siempre que sea posible.</li>
+    <li>Escriba la referencia del comprobante o transferencia.</li>
+    <li>Use el beneficiario para saber a quién se pagó.</li>
+    <li>Revise el total filtrado antes de cerrar el mes.</li>
+  </ul>
+</section>
+
+<!-- ================= 10. REPORTES ================= -->
+<section class="chapter" id="reportes">
+  <h1><span class="num">10</span> Reportes</h1>
+
+  <p>El módulo <b>Reportes</b> analiza ingresos, egresos, utilidad, recaudo y clientes por periodo. Sirve para cierres de mes, seguimiento de metas y revisión de rentabilidad.</p>
+  <figure>
+    <img src="img/11-reportes.png" alt="Reportes con indicadores, evolución mensual, conceptos y mejores clientes">
+    <figcaption><span class="fig-num">Figura 11.</span> Reporte del periodo con indicadores, evolución mensual y desglose por concepto.</figcaption>
+  </figure>
+
+  <h2>10.1 Elegir el periodo</h2>
+  <ul>
+    <li><b>Este mes</b>, <b>Mes anterior</b>, <b>Este año</b> o <b>Año anterior</b>: rangos predefinidos.</li>
+    <li><b>Personalizado</b>: escriba <b>Desde</b> y <b>Hasta</b> y pulse <b>Aplicar</b>.</li>
+    <li>El botón <b>Exportar CSV</b> descarga el reporte del periodo seleccionado.</li>
+  </ul>
+
+  <h2>10.2 Indicadores</h2>
+  <table>
+    <thead><tr><th style="width:26%">Indicador</th><th>Qué significa</th></tr></thead>
+    <tbody>
+      <tr><td><b>Ingresos</b></td><td>Suma de la liquidación de las operaciones del periodo, sin anuladas.</td></tr>
+      <tr><td><b>Egresos</b></td><td>Suma de los egresos activos del periodo.</td></tr>
+      <tr><td><b>Utilidad</b></td><td>Ingresos menos egresos. El porcentaje junto al valor es el margen.</td></tr>
+      <tr><td><b>Recaudado</b></td><td>Pagos recibidos en el periodo, sin importar la fecha de la operación.</td></tr>
+      <tr><td><b>Ticket promedio</b></td><td>Ingresos divididos entre el número de operaciones.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout note">
+    <span class="title">Ingresos no es lo mismo que recaudado</span>
+    <p><b>Ingresos</b> es lo facturado o liquidado; <b>recaudado</b> es el dinero efectivamente recibido. Una operación puede estar liquidada y aún no pagada: aparece en ingresos, pero no en recaudado.</p>
+  </div>
+
+  <h2>10.3 Evolución y desglose</h2>
+  <ul>
+    <li><b>Evolución mensual:</b> ingresos, egresos y utilidad de cada mes del rango.</li>
+    <li><b>Ingresos por concepto:</b> cuánto aporta cada concepto de cobro y en cuántas operaciones aparece.</li>
+    <li><b>Egresos por concepto:</b> en qué se gastó el dinero.</li>
+    <li><b>Mejores clientes:</b> ordenados por ingresos del periodo, con número de operaciones y saldo.</li>
+  </ul>
+
+  <h2>10.4 Advertencia sobre el histórico</h2>
+  <div class="callout warning">
+    <span class="title">Egresos históricos incompletos</span>
+    <p>En la base de datos los egresos comienzan en <b>mayo de 2023</b>. Para periodos anteriores, la utilidad y el margen pueden verse más altos de lo real porque no existen egresos registrados. El sistema muestra una advertencia cuando el rango incluye esos meses.</p>
+  </div>
+
+  <h2>10.5 Exportar a Excel</h2>
+  <ol class="steps">
+    <li>Seleccione el periodo.</li>
+    <li>Pulse <b>Exportar CSV</b>.</li>
+    <li>El archivo se descarga con el nombre <code>reporte-aaaa-mm-dd-a-aaaa-mm-dd.csv</code>.</li>
+    <li>Ábralo con Excel. Usa separador punto y coma y codificación UTF-8, por lo que los acentos y las ñ se conservan.</li>
+  </ol>
+  <p>El archivo incluye el resumen, la evolución mensual, los conceptos de ingreso y egreso, y los mejores clientes.</p>
+
+  <h2>10.6 Buenas prácticas</h2>
+  <ul class="checklist">
+    <li>Compare el mes actual con el anterior para detectar caídas.</li>
+    <li>Revise el margen, no solo los ingresos.</li>
+    <li>Exporte y guarde el CSV al cierre de cada mes.</li>
+    <li>Verifique que los egresos del periodo estén completos antes de sacar conclusiones.</li>
+    <li>Use el reporte de clientes para priorizar seguimiento y cobro.</li>
+  </ul>
+</section>
+
+<!-- ================= 11. IMPORTAR EXCEL ================= -->
+<section class="chapter" id="importar">
+  <h1><span class="num">11</span> Importar desde Excel</h1>
+
+  <p>El módulo <b>Importar Excel</b> carga el histórico de trámites desde un archivo de 28 columnas. Antes de escribir en la base de datos, el sistema muestra una vista previa con las filas listas, las que tienen advertencias, las duplicadas y las que tienen errores.</p>
+  <figure>
+    <img src="img/12-importar.png" alt="Pantalla de importación con vista previa, resumen y opciones">
+    <figcaption><span class="fig-num">Figura 12.</span> Vista previa de importación con resumen de filas y opciones antes de confirmar.</figcaption>
+  </figure>
+
+  <div class="callout danger">
+    <span class="title">Antes de importar</span>
+    <p>Haga un respaldo de la base de datos. Aunque la importación valida y omite errores, es una operación masiva. No importe el mismo archivo dos veces sin revisar el historial de importaciones.</p>
+  </div>
+
+  <h2>11.1 Preparar el archivo</h2>
+  <ul>
+    <li>Use el exporte estándar de 28 columnas, por ejemplo <code>reporte_tramites.xlsx</code>.</li>
+    <li>El sistema lee la <b>primera hoja</b> del libro. Si el archivo tiene varias hojas, mueva la correcta al primer lugar.</li>
+    <li>El encabezado se busca en las primeras filas; no es necesario que esté exactamente en la fila 1.</li>
+    <li>Las fechas se aceptan como <code>10/04/2025</code> o <code>2026-05-21</code>.</li>
+    <li>Deben existir, como mínimo, los encabezados <b>FECHA</b>, <b>PLACA</b>, <b>TRÁMITE</b>, <b>CLIENTE</b> y <b>TOTAL INGRESOS</b>.</li>
+  </ul>
+
+  <h2>11.2 Columnas esperadas</h2>
+  <ul class="cols-3 small">
+    <li>ID</li>
+    <li>RECIBO</li>
+    <li>FECHA</li>
+    <li>PLACAS</li>
+    <li>TRÁMITE</li>
+    <li>CLIENTE / VENDEDOR</li>
+    <li>TELÉFONO VENDEDOR</li>
+    <li>COMPRADOR</li>
+    <li>CÉDULA COMPRADOR</li>
+    <li>TELÉFONO COMPRADOR</li>
+    <li>TRÁNSITO</li>
+    <li>ENVÍO COBRADO</li>
+    <li>OTROS COBRADOS</li>
+    <li>DPTAL.</li>
+    <li>MPAL.</li>
+    <li>LEVANTE</li>
+    <li>TRASPASO</li>
+    <li>RETENCIÓN</li>
+    <li>SERVICIO / HONORARIO</li>
+    <li>ENVÍO PAGADO</li>
+    <li>IMPRONTAS PAGADAS</li>
+    <li>GESTOR PAGADO</li>
+    <li>DEVOLUCIÓN</li>
+    <li>IMPUESTOS / PAGOS</li>
+    <li>OBSERVACIONES</li>
+    <li>TOTAL INGRESOS</li>
+    <li>TOTAL EGRESOS</li>
+    <li>UTILIDAD</li>
+  </ul>
+
+  <h2>11.3 Pasos de la importación</h2>
+  <ol class="steps">
+    <li>Pulse <b>Seleccionar archivo</b> y elija el Excel. También puede arrastrarlo si la pantalla lo permite.</li>
+    <li>Espere la vista previa. Verá el nombre del archivo, la hoja, el número de filas y de columnas.</li>
+    <li>Revise los indicadores: <b>listas</b>, <b>advertencias</b>, <b>duplicadas</b> y <b>errores</b>.</li>
+    <li>Use las pestañas <b>Listas</b>, <b>Con advertencias</b>, <b>Con errores</b> y <b>Duplicadas</b> para revisar fila por fila.</li>
+    <li>Ajuste las opciones de importación (vea 11.4).</li>
+    <li>Pulse <b>Importar N</b>, revise el resumen de confirmación y pulse <b>Importar ahora</b>.</li>
+    <li>Al finalizar, revise el resultado: operaciones, clientes, vehículos, cobros, egresos y trámites creados.</li>
+  </ol>
+
+  <h2>11.4 Estados de las filas</h2>
+  <table>
+    <thead><tr><th style="width:24%">Estado</th><th>Qué significa</th></tr></thead>
+    <tbody>
+      <tr><td><b>Lista</b></td><td>Fila completa y válida. Se importará.</td></tr>
+      <tr><td><b>Advertencia</b></td><td>Faltan datos o hay algo inusual (sin placa, sin cliente, fecha futura o muy antigua, placa de longitud rara). Solo se importa si activa la opción correspondiente.</td></tr>
+      <tr><td><b>Error</b></td><td>Hay un problema que impide importar: fecha inválida, valor de dinero no numérico o negativo. Nunca se importa.</td></tr>
+      <tr><td><b>Duplicada</b></td><td>La fila ya existe en la base. Se omite para no duplicar.</td></tr>
+      <tr><td><b>Anulada</b></td><td>El registro histórico estaba marcado como anulado. Se conserva la marca.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>11.5 Opciones de importación</h2>
+  <ul>
+    <li><b>Incluir filas con advertencias:</b> desactivada por defecto. Si la activa, las filas con advertencias se importan y se agrega una nota en las observaciones. Las filas con errores nunca se incluyen.</li>
+    <li><b>Marcar como históricas conciliadas:</b> activada por defecto. Las operaciones importadas no tienen pagos registrados; marcarlas como conciliadas evita que inflen la cartera pendiente. Puede revertirse en Mantenimiento.</li>
+    <li><b>Fecha estimada para filas sin fecha:</b> si hay filas sin fecha y decide incluirlas, debe indicar una fecha. Sin ella, esas filas se omiten.</li>
+  </ul>
+
+  <h2>11.6 Detección de duplicados</h2>
+  <p>El sistema compara cada fila con lo ya importado en este orden:</p>
+  <ol>
+    <li><b>ID histórico</b>, si el archivo lo trae.</li>
+    <li><b>Observación original</b>, cuando existe.</li>
+    <li><b>Fecha + placa + recibo</b>, como respaldo.</li>
+  </ol>
+  <p>Si coincide, la fila se marca como duplicada y se omite. Esto permite volver a cargar un archivo corregido sin repetir lo ya importado.</p>
+
+  <h2>11.7 Resultado e historial</h2>
+  <p>Al terminar, el sistema muestra cuántas operaciones se importaron, cuántas se omitieron por duplicado, error o falta de fecha, y cuántos clientes, vehículos, cobros, egresos y trámites se crearon. Los trámites que no coinciden con el catálogo se informan como <b>sin vincular</b>.</p>
+  <p>La parte inferior de la pantalla muestra el <b>Historial de importaciones</b>: archivo, fecha, filas, importadas, duplicadas, errores y usuario. Úselo para confirmar que una carga se realizó y evitar repetirla.</p>
+
+  <h2>11.8 Recomendaciones</h2>
+  <ul class="checklist">
+    <li>Haga respaldo antes de cada importación grande.</li>
+    <li>Revise primero las filas con error y corríjalas en el Excel si es necesario.</li>
+    <li>No active «incluir advertencias» sin revisar qué datos faltan.</li>
+    <li>Importe una sola vez por archivo; si necesita corregir, vuelva a cargar y deje que el sistema omita los duplicados.</li>
+    <li>Verifique el total de ingresos y egresos del resumen contra el Excel.</li>
+    <li>Después de importar, revise el Tablero y la cartera pendiente.</li>
+  </ul>
+</section>
+
+<!-- ================= 12. MANTENIMIENTO ================= -->
+<section class="chapter" id="mantenimiento">
+  <h1><span class="num">12</span> Mantenimiento de datos</h1>
+
+  <p>El módulo <b>Mantenimiento</b> contiene dos acciones masivas para depurar duplicados y conciliar operaciones históricas. Son herramientas delicadas: modifican datos de forma amplia y exigen escribir una palabra exacta de confirmación.</p>
+  <figure>
+    <img src="img/13-mantenimiento.png" alt="Pantalla de mantenimiento con duplicados, conciliación e integridad financiera">
+    <figcaption><span class="fig-num">Figura 13.</span> Mantenimiento: duplicados SISTEMA/EXCEL, conciliación de históricos e integridad financiera.</figcaption>
+  </figure>
+
+  <div class="callout danger">
+    <span class="title">Antes de usar esta pantalla</span>
+    <p>Haga un respaldo completo de la base de datos. Revise las operaciones involucradas en <b>Operaciones</b>. Si tiene dudas, consulte con el administrador o el responsable técnico antes de confirmar.</p>
+  </div>
+
+  <h2>12.1 Indicadores</h2>
+  <ul>
+    <li><b>Operaciones totales:</b> todas las operaciones de la base.</li>
+    <li><b>Operaciones SISTEMA:</b> registros heredados de la aplicación anterior.</li>
+    <li><b>Importadas de Excel:</b> registros del histórico real.</li>
+    <li><b>Duplicados detectados:</b> operaciones SISTEMA vacías que coinciden en fecha y vehículo con una operación EXCEL.</li>
+  </ul>
+
+  <h2>12.2 Eliminar duplicados SISTEMA / EXCEL</h2>
+  <p>La aplicación anterior pudo crear operaciones vacías que repiten un trámite ya importado. Esta acción elimina únicamente las operaciones <b>SISTEMA</b> que cumplen todas estas condiciones:</p>
+  <ul>
+    <li>No tienen cobros, egresos ni pagos.</li>
+    <li>Coinciden en fecha y vehículo con una operación <b>EXCEL</b>.</li>
+    <li>No son las operaciones de prueba con IDs 1 y 2.</li>
+  </ul>
+  <p>El histórico importado y los movimientos financieros se conservan. En la tabla se muestra qué operación se elimina y cuál se conserva.</p>
+  <ol class="steps">
+    <li>Revise la lista de duplicados.</li>
+    <li>Escriba <b>ELIMINAR</b> en el campo de confirmación.</li>
+    <li>Pulse <b>Eliminar N duplicados</b>.</li>
+    <li>Confirme el resultado. La acción queda registrada en las observaciones.</li>
+  </ol>
+  <div class="callout warning">
+    <span class="title">Importante</span>
+    <p>Si el sistema indica que quedan operaciones SISTEMA que no coinciden por fecha y vehículo, no las elimine desde aquí: revíselas una por una en <b>Operaciones</b>. Podrían contener información útil.</p>
+  </div>
+
+  <h2>12.3 Conciliar históricos</h2>
+  <p>Las operaciones importadas de Excel no tienen pagos registrados. Si el histórico ya estaba cobrado en su totalidad, marcarlas como <b>conciliadas</b> evita que inflen la cartera pendiente.</p>
+  <ul>
+    <li><b>No cambia</b> los ingresos, los egresos, los pagos ni la utilidad de los reportes.</li>
+    <li>Solo las excluye de la cartera pendiente y del conteo de operaciones con saldo.</li>
+    <li>Se muestra el número de operaciones pendientes y el monto histórico sin conciliar.</li>
+  </ul>
+  <ol class="steps">
+    <li>Confirme que el histórico realmente estaba cobrado. Si no, registre los pagos en cada operación.</li>
+    <li>Escriba <b>CONCILIAR</b> en el campo de confirmación.</li>
+    <li>Pulse <b>Conciliar N operaciones</b>.</li>
+    <li>Verifique que la cartera pendiente del Tablero disminuya.</li>
+  </ol>
+  <div class="callout note">
+    <span class="title">Cómo revertir una conciliación</span>
+    <p>Si una operación conciliada vuelve a gestionarse, registre un pago en su detalle: pasará a gestionarse activamente en el sistema. Para revertir varias operaciones sin pago, contacte al responsable técnico.</p>
+  </div>
+
+  <h2>12.4 Integridad financiera</h2>
+  <p>El panel inferior muestra las sumas actuales de la base: total de cobros, egresos, pagos y utilidad (cobros menos egresos). Úselo para verificar que los totales coinciden con los reportes y para detectar diferencias después de una importación o depuración.</p>
+
+  <h2>12.5 Cuándo usar Mantenimiento</h2>
+  <ul>
+    <li>Después de importar el histórico y detectar duplicados.</li>
+    <li>Cuando el Tablero advierte operaciones históricas sin conciliar.</li>
+    <li>Cuando la cartera pendiente parece inflada por registros antiguos.</li>
+  </ul>
+  <p>No use estas acciones para corregir operaciones individuales: para eso están <b>Editar</b> y <b>Anular</b> en el detalle de cada operación.</p>
+</section>
+
+<!-- ================= 13. USUARIOS ================= -->
+<section class="chapter" id="usuarios">
+  <h1><span class="num">13</span> Usuarios y contraseñas</h1>
+
+  <p>El módulo <b>Usuarios</b> permite crear cuentas, asignar roles, activar o desactivar el acceso y restablecer contraseñas. Solo está disponible para el rol <b>Administrador</b>.</p>
+  <figure>
+    <img src="img/14-usuarios.png" alt="Listado de usuarios con rol, estado y último acceso">
+    <figcaption><span class="fig-num">Figura 14.</span> Administración de usuarios con rol, estado y último acceso.</figcaption>
+  </figure>
+
+  <h2>13.1 Listado de usuarios</h2>
+  <ul>
+    <li><b>Buscador:</b> por nombre o usuario.</li>
+    <li><b>Columnas:</b> usuario, rol, estado, último acceso, fecha de creación y acciones.</li>
+    <li><b>Estado:</b> Activo o Inactivo. Un usuario inactivo no puede iniciar sesión.</li>
+    <li><b>Acciones:</b> <b>Editar</b> y <b>Contraseña</b>.</li>
+  </ul>
+  <p>Si un operador intenta abrir el módulo, verá la pantalla <b>Acceso restringido</b>.</p>
+
+  <h2>13.2 Crear un usuario</h2>
+  <figure>
+    <img src="img/15-nuevo-usuario.png" alt="Formulario para crear un nuevo usuario">
+    <figcaption><span class="fig-num">Figura 15.</span> Formulario de nuevo usuario con rol, estado y contraseña.</figcaption>
+  </figure>
+  <table>
+    <thead><tr><th style="width:30%">Campo</th><th>Qué ingresar</th></tr></thead>
+    <tbody>
+      <tr><td><b>Nombre completo</b> *</td><td>Mínimo 2 caracteres. Se usa para mostrar el nombre en la plataforma.</td></tr>
+      <tr><td><b>Usuario de acceso</b> *</td><td>Entre 3 y 60 caracteres: letras sin tildes, números, punto, guion o guion bajo. Se sugiere automáticamente a partir del nombre.</td></tr>
+      <tr><td><b>Rol</b> *</td><td><b>Operador</b> (operación diaria) o <b>Administrador</b> (además administra cuentas).</td></tr>
+      <tr><td><b>Permitir el ingreso</b></td><td>Activo por defecto. Desactívelo para bloquear el acceso sin eliminar la cuenta.</td></tr>
+      <tr><td><b>Contraseña</b> *</td><td>Mínimo 8 caracteres, con al menos una letra y un número.</td></tr>
+      <tr><td><b>Confirmar contraseña</b> *</td><td>Repita la contraseña.</td></tr>
+    </tbody>
+  </table>
+  <ol class="steps">
+    <li>Pulse <b>Nuevo usuario</b>.</li>
+    <li>Escriba el nombre; el usuario se propone automáticamente. Puede cambiarlo.</li>
+    <li>Seleccione el rol y el estado.</li>
+    <li>Defina y confirme la contraseña.</li>
+    <li>Pulse <b>Crear usuario</b>. La cuenta queda disponible de inmediato.</li>
+  </ol>
+
+  <h2>13.3 Reglas de seguridad</h2>
+  <ul>
+    <li>Siempre debe quedar al menos un administrador activo.</li>
+    <li>No puede desactivar su propia cuenta ni quitarse el rol de administrador a sí mismo.</li>
+    <li>La contraseña no se muestra ni se edita en el formulario de edición. Para cambiarla, use la acción <b>Contraseña</b>.</li>
+    <li>Al restablecer su propia contraseña, la nueva clave se aplica de inmediato.</li>
+  </ul>
+
+  <h2>13.4 Restablecer una contraseña</h2>
+  <figure>
+    <img src="img/16-restablecer-contrasena.png" alt="Ventana para restablecer la contraseña de un usuario">
+    <figcaption><span class="fig-num">Figura 16.</span> Restablecimiento de contraseña de un usuario.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li>En la fila del usuario, pulse <b>Contraseña</b>.</li>
+    <li>Escriba la nueva contraseña y confírmela.</li>
+    <li>Pulse <b>Restablecer</b>.</li>
+    <li>Comunique la nueva clave al usuario por un medio seguro y pídale que la cambie al ingresar.</li>
+  </ol>
+
+  <h2>13.5 Buenas prácticas</h2>
+  <ul class="checklist">
+    <li>Una cuenta por persona; nunca cuentas compartidas.</li>
+    <li>Desactive de inmediato la cuenta de quien deja la empresa.</li>
+    <li>Use contraseñas largas y distintas de las personales.</li>
+    <li>Revise periódicamente la lista de administradores.</li>
+    <li>No restablezca contraseñas sin verificar la identidad del solicitante.</li>
+  </ul>
+</section>
+
+<!-- ================= 14. CONFIGURACIÓN ================= -->
+<section class="chapter" id="configuracion">
+  <h1><span class="num">14</span> Configuración</h1>
+
+  <p>El módulo <b>Configuración</b> reúne la conexión a MySQL, los datos del perfil, el cambio de contraseña y la información de la aplicación. Todos los usuarios pueden abrirlo, pero la conexión a la base debería modificarla solo el administrador o el responsable técnico.</p>
+  <figure>
+    <img src="img/17-configuracion.png" alt="Pantalla de configuración con conexión a la base de datos y estado actual">
+    <figcaption><span class="fig-num">Figura 17.</span> Configuración de la conexión y estado actual de la base de datos.</figcaption>
+  </figure>
+
+  <h2>14.1 Conexión a la base de datos</h2>
+  <table>
+    <thead><tr><th style="width:26%">Campo</th><th>Qué ingresar</th></tr></thead>
+    <tbody>
+      <tr><td><b>Host</b> *</td><td>Servidor de MySQL. Por defecto, <code>localhost</code>.</td></tr>
+      <tr><td><b>Puerto</b> *</td><td>Puerto de MySQL. Normalmente <code>3306</code>.</td></tr>
+      <tr><td><b>Usuario</b> *</td><td>Usuario de MySQL.</td></tr>
+      <tr><td><b>Contraseña</b></td><td>Contraseña del usuario. Debe escribirla para guardar la configuración.</td></tr>
+      <tr><td><b>Base de datos</b> *</td><td>Nombre de la base del sistema. Confírmelo con el responsable técnico.</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><b>Probar conexión:</b> verifica los datos sin guardarlos. Muestra la versión del servidor o el error.</li>
+    <li><b>Guardar y reconectar:</b> guarda y aplica la conexión. Si falla, la aplicación queda sin base hasta corregirla.</li>
+    <li><b>Restaurar:</b> carga los valores por defecto. Después debe probar o guardar.</li>
+    <li><b>Actualizar estado:</b> vuelve a consultar la conexión activa.</li>
+  </ul>
+  <div class="callout note">
+    <span class="title">Cómo se resuelve la conexión</span>
+    <p>La aplicación usa valores por defecto (servidor local, puerto 3306, usuario <code>root</code> y una base definida en la instalación). Si existe <code>db.config.json</code> en la carpeta de datos, esos valores tienen prioridad. También se respetan las variables de entorno <code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_USER</code>, <code>DB_PASSWORD</code> y <code>DB_NAME</code>.</p>
+  </div>
+  <div class="callout warning">
+    <span class="title">Importante</span>
+    <p>No cambie la base de datos si no está seguro: la aplicación dejaría de ver la información existente. Antes de modificar la conexión, haga un respaldo y confirme los datos con el responsable técnico.</p>
+  </div>
+
+  <h2>14.2 Estado actual</h2>
+  <p>La tarjeta <b>Estado actual</b> muestra si la base está conectada, el servidor y puerto, el nombre de la base y el usuario. Si aparece <b>Sin conexión</b>, revise que el servicio MySQL esté iniciado y que las credenciales sean correctas.</p>
+
+  <h2>14.3 Mi perfil y seguridad</h2>
+  <figure>
+    <img src="img/18-mi-perfil-y-seguridad.png" alt="Sección de perfil y cambio de contraseña">
+    <figcaption><span class="fig-num">Figura 18.</span> Datos del perfil y cambio de contraseña.</figcaption>
+  </figure>
+  <p><b>Mi perfil</b> permite actualizar el <b>Nombre completo</b> y el <b>Usuario de acceso</b>. El nombre se muestra en la plataforma; el usuario se usa para iniciar sesión. Si cambia el usuario, deberá usar el nuevo en el próximo ingreso.</p>
+  <p><b>Seguridad de la cuenta</b> permite cambiar la contraseña:</p>
+  <ol class="steps">
+    <li>Escriba la <b>Contraseña actual</b>.</li>
+    <li>Escriba la <b>Nueva contraseña</b>: mínimo 8 caracteres, con al menos una letra y un número.</li>
+    <li>Repítala en <b>Confirmar nueva contraseña</b>.</li>
+    <li>Pulse <b>Cambiar contraseña</b>. La nueva clave se aplica de inmediato.</li>
+  </ol>
+  <p>La nueva contraseña debe ser diferente a la actual. Si no recuerda la actual, un administrador debe restablecerla desde <b>Usuarios</b>.</p>
+
+  <h2>14.4 Información de la aplicación y datos locales</h2>
+  <ul>
+    <li><b>Información de la aplicación:</b> empresa, cuenta, rol, último acceso, versión, versión de Electron, modo (instalada o desarrollo) y fecha.</li>
+    <li><b>Datos locales:</b> botón <b>Abrir carpeta</b> para acceder a la carpeta de datos del usuario. Allí se guarda <code>db.config.json</code> y los archivos que genere la aplicación.</li>
+  </ul>
+  <div class="callout note">
+    <span class="title">Privacidad de la configuración</span>
+    <p>La carpeta de datos puede contener credenciales de la base. No comparta su contenido ni la copie a ubicaciones públicas. Para respaldos, siga las indicaciones del capítulo 15.</p>
+  </div>
+</section>
+
+<!-- ================= 15. RESPALDOS ================= -->
+<section class="chapter" id="respaldos">
+  <h1><span class="num">15</span> Respaldos y seguridad</h1>
+
+  <p>La información del sistema es uno de los activos más importantes de la oficina. Un respaldo periódico permite recuperarse de errores, daños del equipo o cambios accidentales.</p>
+
+  <h2>15.1 Qué debe respaldar</h2>
+  <ul>
+    <li><b>La base de datos MySQL</b>: contiene operaciones, clientes, vehículos, pagos, egresos, alertas y usuarios.</li>
+    <li><b>El archivo de configuración</b> <code>db.config.json</code>: permite recordar la conexión. Contiene credenciales, así que protégelo.</li>
+    <li><b>Los reportes exportados</b> en CSV que necesite conservar.</li>
+  </ul>
+
+  <h2>15.2 Frecuencia recomendada</h2>
+  <table>
+    <thead><tr><th style="width:28%">Momento</th><th>Acción</th></tr></thead>
+    <tbody>
+      <tr><td><b>Diario</b></td><td>Respaldo automático o manual al cierre de la jornada, si el volumen de operación es alto.</td></tr>
+      <tr><td><b>Semanal</b></td><td>Respaldo completo y copia en un disco externo o en una ubicación distinta del equipo.</td></tr>
+      <tr><td><b>Antes de cambios masivos</b></td><td>Respaldo obligatorio antes de importar Excel o usar Mantenimiento.</td></tr>
+      <tr><td><b>Mensual</b></td><td>Verifique que el respaldo se pueda restaurar en un equipo de prueba.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>15.3 Cómo respaldar con MySQL</h2>
+  <p>La versión 1.0 <b>no incluye un botón de respaldo automático</b>. Use MySQL Workbench o la utilidad <code>mysqldump</code> incluida con MySQL. Ejemplo desde una terminal de Windows:</p>
+  <pre style="background:#0f172a;color:#e2e8f0;padding:4mm;border-radius:4px;font-size:8.5pt;overflow:auto"><code style="background:none;border:0;color:inherit">mysqldump -u root -p --databases NOMBRE_BASE &gt; "C:\Respaldos\sistema_2026-11-27.sql"</code></pre>
+  <p>Reemplace <code>NOMBRE_BASE</code> por el nombre real de la base y ajuste la ruta. El sistema pedirá la contraseña de MySQL. Guarde el archivo con la fecha en el nombre y en una ubicación segura.</p>
+  <div class="callout note">
+    <span class="title">Alternativa gráfica</span>
+    <p>En MySQL Workbench use <b>Server → Data Export</b>, seleccione la base del sistema, elija <b>Export to Self-Contained File</b> y ejecute la exportación. Para restaurar, use <b>Data Import/Restore</b>.</p>
+  </div>
+
+  <h2>15.4 Restaurar un respaldo</h2>
+  <div class="callout danger">
+    <span class="title">Precaución</span>
+    <p>Restaurar sobrescribe los datos actuales. Cierre la aplicación, haga un respaldo del estado actual y restaure solo si está seguro. Si no domina el procedimiento, solicite apoyo al responsable técnico.</p>
+  </div>
+  <p>Con <code>mysqldump</code>, la restauración se hace con:</p>
+  <pre style="background:#0f172a;color:#e2e8f0;padding:4mm;border-radius:4px;font-size:8.5pt;overflow:auto"><code style="background:none;border:0;color:inherit">mysql -u root -p &lt; "C:\Respaldos\sistema_2026-11-27.sql"</code></pre>
+  <p>Después de restaurar, abra la aplicación, verifique la conexión y revise el Tablero y los reportes para confirmar que los totales son los esperados.</p>
+
+  <h2>15.5 Seguridad de las cuentas</h2>
+  <ul class="checklist">
+    <li>Una cuenta por persona, con rol mínimo necesario.</li>
+    <li>Contraseñas de al menos 8 caracteres, con letras y números; idealmente más largas.</li>
+    <li>Desactivar de inmediato las cuentas de personas que salen de la empresa.</li>
+    <li>No compartir la contraseña de MySQL ni el archivo <code>db.config.json</code>.</li>
+    <li>Bloquear Windows al alejarse del equipo.</li>
+    <li>Revisar periódicamente quiénes son administradores.</li>
+  </ul>
+
+  <h2>15.6 Seguridad de la información</h2>
+  <ul>
+    <li>No envíe bases de datos completas por WhatsApp ni correo sin cifrado.</li>
+    <li>Guarde los respaldos en un disco externo o en una carpeta con acceso restringido.</li>
+    <li>Verifique que el antivirus no esté bloqueando la carpeta de respaldos.</li>
+    <li>Antes de abrir un enlace de WhatsApp generado por el sistema, confirme que el número corresponde al cliente.</li>
+    <li>Si sospecha un acceso no autorizado, cambie las contraseñas y avise al administrador.</li>
+  </ul>
+</section>
+
+<!-- ================= 16. PROBLEMAS ================= -->
+<section class="chapter" id="problemas">
+  <h1><span class="num">16</span> Preguntas frecuentes y solución de problemas</h1>
+
+  <p>Esta sección reúne las situaciones más comunes. Si el problema no se resuelve con estas indicaciones, anote el mensaje exacto, la hora y la operación que estaba realizando, y contacte al administrador o al responsable técnico.</p>
+
+  <table>
+    <thead><tr><th style="width:30%">Situación</th><th>Causa probable</th><th>Solución</th></tr></thead>
+    <tbody>
+      <tr><td><b>«No se pudo conectar a la base de datos»</b></td><td>MySQL detenido, datos incorrectos o base inexistente.</td><td>Inicie el servicio MySQL, revise host, puerto, usuario, contraseña y nombre de la base en <b>Configuración</b>. Use <b>Probar conexión</b>.</td></tr>
+      <tr><td><b>«Usuario o contraseña incorrectos»</b></td><td>Error de digitación o cuenta bloqueada.</td><td>Verifique mayúsculas y el usuario exacto. Tras 5 intentos fallidos espere 1 minuto.</td></tr>
+      <tr><td><b>«Tu cuenta está inactiva»</b></td><td>Un administrador desactivó la cuenta.</td><td>Solicite al administrador que la active en <b>Usuarios</b>.</td></tr>
+      <tr><td><b>No aparece el módulo Usuarios</b></td><td>Su rol es Operador.</td><td>Es el comportamiento esperado. Solicite apoyo a un administrador.</td></tr>
+      <tr><td><b>No puedo editar, liquidar ni pagar</b></td><td>La operación está anulada.</td><td>Revise el aviso rojo del detalle. Si fue un error, contacte al administrador.</td></tr>
+      <tr><td><b>«El pago supera el saldo pendiente»</b></td><td>El valor ingresado es mayor que el saldo.</td><td>Reduzca el valor, registre un pago parcial o revise la liquidación.</td></tr>
+      <tr><td><b>No aparece una alerta</b></td><td>Filtro activo, alerta descartada o fecha lejana.</td><td>Revise <b>Activos</b> y <b>Todos</b>, limpie el buscador y confirme la fecha. Si está descartada, use <b>Reabrir</b>.</td></tr>
+      <tr><td><b>WhatsApp no abre</b></td><td>Teléfono inválido, navegador o conexión.</td><td>Verifique el número (mínimo 7 dígitos), el navegador predeterminado y la conexión a Internet. También puede copiar el mensaje.</td></tr>
+      <tr><td><b>La importación omite filas</b></td><td>Errores, duplicados o filas sin fecha.</td><td>Revise las pestañas de la vista previa. Corrija el Excel o indique una fecha estimada. Las filas con error nunca se importan.</td></tr>
+      <tr><td><b>La importación no encuentra el encabezado</b></td><td>Faltan columnas obligatorias o la hoja correcta no es la primera.</td><td>Verifique FECHA, PLACA, TRÁMITE, CLIENTE y TOTAL INGRESOS; mueva la hoja correcta al primer lugar.</td></tr>
+      <tr><td><b>La utilidad de años anteriores es muy alta</b></td><td>Los egresos históricos comienzan en mayo de 2023.</td><td>Es una limitación del histórico. El reporte muestra la advertencia; no interprete esos periodos como utilidad real.</td></tr>
+      <tr><td><b>No sé dónde quedó el CSV</b></td><td>El navegador lo descargó automáticamente.</td><td>Revise la carpeta <b>Descargas</b> de Windows. El nombre incluye el rango de fechas.</td></tr>
+      <tr><td><b>Cambié mi usuario y no puedo entrar</b></td><td>El ingreso usa el nuevo usuario.</td><td>Use el usuario actualizado. Si no lo recuerda, un administrador puede verlo en <b>Usuarios</b>.</td></tr>
+      <tr><td><b>Olvidé mi contraseña</b></td><td>No hay recuperación por correo.</td><td>Otro administrador debe restablecerla en <b>Usuarios → Contraseña</b>. Si es el único administrador, contacte al responsable técnico.</td></tr>
+      <tr><td><b>La aplicación no abre o se cierra</b></td><td>Falta MySQL, archivo dañado o instalación incompleta.</td><td>Reinicie el equipo, verifique MySQL y vuelva a abrir. Si persiste, haga respaldo y contacte soporte; no reinstale sin respaldar.</td></tr>
+      <tr><td><b>Los totales no coinciden</b></td><td>Pagos o egresos anulados, filtros o periodos distintos.</td><td>Revise si hay movimientos anulados, limpie los filtros y compare el mismo rango de fechas.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>16.1 Antes de pedir soporte</h2>
+  <ol class="steps">
+    <li>Anote el mensaje de error completo y el módulo donde ocurrió.</li>
+    <li>Indique la operación, el cliente o la placa involucrados.</li>
+    <li>Confirme si el problema ocurre siempre o solo con un registro.</li>
+    <li>Verifique la conexión a MySQL y reinicie la aplicación.</li>
+    <li>Haga un respaldo antes de cualquier cambio técnico.</li>
+  </ol>
+</section>
+
+<!-- ================= 17. BUENAS PRÁCTICAS ================= -->
+<section class="chapter" id="buenas-practicas">
+  <h1><span class="num">17</span> Buenas prácticas y rutina de trabajo</h1>
+
+  <p>La calidad de los reportes depende de la disciplina con la que se registran los datos. Estas rutinas ayudan a mantener la información completa y confiable.</p>
+
+  <h2>17.1 Rutina diaria</h2>
+  <ul class="checklist">
+    <li>Iniciar sesión y confirmar que la base está conectada.</li>
+    <li>Revisar el Tablero y los avisos.</li>
+    <li>Atender las alertas vencidas y las que vencen hoy.</li>
+    <li>Registrar las operaciones del día con cliente, vehículo y trámites.</li>
+    <li>Liquidar antes de recibir pagos y registrar cada pago con su referencia.</li>
+    <li>Registrar los egresos del día y asociarlos a su operación.</li>
+    <li>Actualizar estados y programar vencimientos.</li>
+  </ul>
+
+  <h2>17.2 Rutina semanal</h2>
+  <ul class="checklist">
+    <li>Revisar la cartera pendiente y contactar a los clientes con saldo.</li>
+    <li>Depurar clientes y vehículos duplicados.</li>
+    <li>Revisar alertas de los próximos 30 días.</li>
+    <li>Verificar que no haya operaciones en Borrador sin movimiento.</li>
+    <li>Guardar un respaldo en un medio externo.</li>
+  </ul>
+
+  <h2>17.3 Rutina mensual</h2>
+  <ul class="checklist">
+    <li>Comparar ingresos, egresos y utilidad con el mes anterior.</li>
+    <li>Exportar el reporte mensual en CSV y archivarlo.</li>
+    <li>Revisar usuarios activos y roles.</li>
+    <li>Verificar la integridad financiera en Mantenimiento.</li>
+    <li>Probar la restauración de un respaldo en un equipo de prueba.</li>
+    <li>Actualizar contraseñas críticas si hubo cambios de personal.</li>
+  </ul>
+
+  <h2>17.4 Calidad de los datos</h2>
+  <ul>
+    <li><b>Un cliente, un registro:</b> busque por documento o teléfono antes de crear.</li>
+    <li><b>Placas en mayúsculas y sin espacios:</b> el sistema las normaliza, pero revise que no haya caracteres extraños.</li>
+    <li><b>Operaciones completas:</b> cliente, vehículo, trámites, liquidación y observaciones claras.</li>
+    <li><b>Anular, no borrar:</b> conserve la trazabilidad y escriba motivos concretos.</li>
+    <li><b>Fechas reales:</b> no use fechas futuras salvo que el trámite realmente corresponda.</li>
+    <li><b>Referencias de pago:</b> facilitan la conciliación bancaria y la auditoría.</li>
+    <li><b>Estados actualizados:</b> un trámite finalizado no debería quedar en Pendiente.</li>
+  </ul>
+
+  <h2>17.5 Cierre de una operación</h2>
+  <ol class="steps">
+    <li>Confirme que la liquidación coincide con lo cobrado.</li>
+    <li>Verifique que todos los pagos estén registrados y con referencia.</li>
+    <li>Registre los egresos pendientes.</li>
+    <li>Cambie el estado a <b>Finalizado</b>.</li>
+    <li>Programe el vencimiento del próximo año.</li>
+    <li>Agregue una observación final si hubo alguna novedad.</li>
+  </ol>
+</section>
+
+<!-- ================= 18. GLOSARIO ================= -->
+<section class="chapter" id="glosario">
+  <h1><span class="num">18</span> Glosario</h1>
+
+  <table>
+    <thead><tr><th style="width:28%">Término</th><th>Definición</th></tr></thead>
+    <tbody>
+      <tr><td><b>Operación</b></td><td>Expediente de un trámite que reúne cliente, vehículo, conceptos, pagos y egresos.</td></tr>
+      <tr><td><b>Trámite</b></td><td>Gestión solicitada: SOAT, traspaso, impuestos, levante, licencia, etc.</td></tr>
+      <tr><td><b>Liquidación</b></td><td>Valores que se cobran por concepto en una operación.</td></tr>
+      <tr><td><b>Cobro</b></td><td>Valor liquidado a favor de la oficina.</td></tr>
+      <tr><td><b>Pago</b></td><td>Dinero recibido del cliente. Reduce el saldo.</td></tr>
+      <tr><td><b>Egreso</b></td><td>Salida de dinero: impuestos, improntas, gestor, envío, devolución u otros.</td></tr>
+      <tr><td><b>Saldo</b></td><td>Cobros menos pagos. Si es positivo, el cliente aún debe.</td></tr>
+      <tr><td><b>Utilidad</b></td><td>Cobros menos egresos de una operación o de un periodo.</td></tr>
+      <tr><td><b>Cartera pendiente</b></td><td>Suma de saldos de operaciones activas no conciliadas.</td></tr>
+      <tr><td><b>Conciliada</b></td><td>Operación histórica dada por cobrada o pagada; no suma a la cartera.</td></tr>
+      <tr><td><b>Vencimiento</b></td><td>Fecha en la que expira un servicio (SOAT, tecnomecánica, impuestos, licencia).</td></tr>
+      <tr><td><b>Renovación</b></td><td>Pago o gestión que extiende la vigencia de un servicio.</td></tr>
+      <tr><td><b>Alerta</b></td><td>Registro de seguimiento de un vencimiento, con cliente, servicio y fecha.</td></tr>
+      <tr><td><b>Histórico</b></td><td>Datos importados de Excel o heredados de la aplicación anterior.</td></tr>
+      <tr><td><b>SISTEMA / EXCEL</b></td><td>Origen de una operación: creada en la aplicación o importada del histórico.</td></tr>
+      <tr><td><b>Organismo de tránsito</b></td><td>Entidad ante la cual se radica el trámite.</td></tr>
+      <tr><td><b>Medio de pago</b></td><td>Efectivo, transferencia, Nequi, consignación u otro.</td></tr>
+      <tr><td><b>Comprador</b></td><td>Persona que adquiere el vehículo en un traspaso.</td></tr>
+      <tr><td><b>SOAT</b></td><td>Seguro Obligatorio de Accidentes de Tránsito.</td></tr>
+      <tr><td><b>Ticket promedio</b></td><td>Ingresos del periodo divididos entre el número de operaciones.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================= CONTROL ================= -->
+<section class="chapter" id="control-cambios">
+  <h1><span class="num">A</span> Control de versiones del manual</h1>
+
+  <table>
+    <thead><tr><th style="width:18%">Versión</th><th style="width:24%">Fecha</th><th>Cambios</th></tr></thead>
+    <tbody>
+      <tr><td>1.0</td><td>Noviembre de 2026</td><td>Versión inicial del manual para Sistema Seguro 1.0.0. Cubre acceso, operaciones, clientes, vehículos, alertas, egresos, reportes, importación, mantenimiento, usuarios, configuración, respaldos y solución de problemas.</td></tr>
+    </tbody>
+  </table>
+
+  <hr class="divider">
+  <p class="small muted">Manual de usuario de Sistema Seguro · DESCAR · Versión 1.0 · Noviembre de 2026. Documento de uso interno. Las capturas corresponden a un entorno de demostración con datos ficticios.</p>
+</section>
+
+</article>
+</body>
+</html>

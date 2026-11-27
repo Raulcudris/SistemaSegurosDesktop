@@ -349,6 +349,46 @@ export interface ChangePasswordInput {
   nueva: string;
 }
 
+export interface UpdateProfileInput {
+  nombre: string;
+  usuario: string;
+}
+
+export interface UsuarioListItem {
+  id: number;
+  nombre: string;
+  usuario: string;
+  rol: UsuarioRol;
+  activo: boolean;
+  ultimoAcceso: string | null;
+  createdAt: string;
+}
+
+export interface UserListParams {
+  search?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface CreateUserInput {
+  nombre: string;
+  usuario: string;
+  password: string;
+  rol: UsuarioRol;
+  activo: boolean;
+}
+
+export interface UpdateUserInput {
+  nombre: string;
+  usuario: string;
+  rol: UsuarioRol;
+  activo: boolean;
+}
+
+export interface ResetUserPasswordInput {
+  nueva: string;
+}
+
 export interface Catalogos {
   tiposTramite: CatalogoItem[];
   mediosPago: CatalogoItem[];
@@ -571,6 +611,13 @@ export interface Api {
     setup(input: SetupInput): Promise<AuthUser>;
     logout(): Promise<void>;
     changePassword(input: ChangePasswordInput): Promise<void>;
+    updateProfile(input: UpdateProfileInput): Promise<AuthUser>;
+  };
+  users: {
+    list(params: UserListParams): Promise<Paged<UsuarioListItem>>;
+    create(input: CreateUserInput): Promise<UsuarioListItem>;
+    update(id: number, input: UpdateUserInput): Promise<UsuarioListItem>;
+    resetPassword(id: number, input: ResetUserPasswordInput): Promise<void>;
   };
   app: {
     info(): Promise<AppInfo>;

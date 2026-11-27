@@ -4,6 +4,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import type { DbConfig } from '../../shared/types';
 import logoDescar from '../assets/logo-descar.png';
 import { Icon } from '../components/Icon';
+import { PasswordInput, passwordChecks } from '../components/PasswordInput';
 import { useToast } from '../components/Toast';
 import { Button, Field, InfoNote, Input, Modal } from '../components/ui';
 import { api } from '../lib/api';
@@ -22,48 +23,6 @@ interface DbTestResult {
   ok: boolean;
   version: string | null;
   error: string | null;
-}
-
-function PasswordInput({
-  value,
-  onChange,
-  placeholder,
-  autoComplete,
-  autoFocus,
-  name,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-  autoComplete?: string;
-  autoFocus?: boolean;
-  name?: string;
-}) {
-  const [visible, setVisible] = useState(false);
-
-  return (
-    <div className="relative">
-      <Input
-        type={visible ? 'text' : 'password'}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        autoFocus={autoFocus}
-        name={name}
-        className="pr-10"
-      />
-      <button
-        type="button"
-        onClick={() => setVisible((current) => !current)}
-        title={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-        aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-        className="absolute right-1.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-      >
-        <Icon name={visible ? 'eye-off' : 'eye'} size={15} />
-      </button>
-    </div>
-  );
 }
 
 export function LoginPage() {
@@ -137,8 +96,19 @@ export function LoginPage() {
       setFormError('Completa tu nombre y el usuario de acceso.');
       return;
     }
-    if (setupForm.password.length < 6) {
-      setFormError('La contraseña debe tener al menos 6 caracteres.');
+    if (nombre.length < 2) {
+      setFormError('El nombre debe tener al menos 2 caracteres.');
+      return;
+    }
+    if (!/^[a-z0-9][a-z0-9._-]{2,59}$/.test(usuario)) {
+      setFormError(
+        'El usuario debe tener entre 3 y 60 caracteres: letras sin tildes, números, punto, guion o guion bajo.',
+      );
+      return;
+    }
+    const checks = passwordChecks(setupForm.password);
+    if (!checks.length || !checks.letter || !checks.number) {
+      setFormError('La contraseña debe tener al menos 8 caracteres, una letra y un número.');
       return;
     }
     if (setupForm.password !== setupForm.confirmar) {
@@ -385,18 +355,25 @@ export function LoginPage() {
                     >
                       <Input
                         value={setupForm.usuario}
-                        onChange={(event) => updateSetup('usuario', event.target.value)}
+                        onChange={(event) => updateSetup('usuario', event.target.value.toLowerCase())}
                         placeholder="Ej. raul.cudris"
                         autoComplete="username"
+                        autoCapitalize="none"
+                        spellCheck={false}
                       />
                     </Field>
-                    <Field label="Contraseña" required hint="Mínimo 6 caracteres.">
+                    <Field
+                      label="Contraseña"
+                      required
+                      hint="Mínimo 8 caracteres, una letra y un número."
+                    >
                       <PasswordInput
                         value={setupForm.password}
                         onChange={(value) => updateSetup('password', value)}
                         placeholder="Crea una contraseña"
                         autoComplete="new-password"
                         name="password"
+                        showStrength
                       />
                     </Field>
                     <Field label="Confirmar contraseña" required>
@@ -454,6 +431,8 @@ export function LoginPage() {
                         onChange={(event) => updateLogin('usuario', event.target.value)}
                         placeholder="Tu usuario"
                         autoComplete="username"
+                        autoCapitalize="none"
+                        spellCheck={false}
                         autoFocus
                       />
                     </Field>
