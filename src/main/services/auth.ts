@@ -44,8 +44,8 @@ function mapUser(row: UsuarioRow): AuthUser {
 function cleanName(value: unknown): string {
   const nombre = String(value ?? '').trim();
   assert(
-    nombre.length >= 2 && nombre.length <= 150,
-    'El nombre debe tener entre 2 y 150 caracteres.',
+    nombre.length >= 2 && nombre.length <= 200,
+    'El nombre debe tener entre 2 y 200 caracteres.',
   );
   return nombre;
 }

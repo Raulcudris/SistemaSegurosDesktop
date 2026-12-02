@@ -4,6 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import type { DbConfig } from '../../shared/types';
+import { AppError } from '../lib/errors';
 import { NEW_COLUMNS, NEW_INDEXES, SCHEMA_STATEMENTS, SEED_STATEMENTS } from './schema';
 
 export const DEFAULT_CONFIG: DbConfig = {
@@ -73,14 +74,36 @@ export function getConfig(): DbConfig {
   return { ...loadConfig() };
 }
 
-export function saveConfig(config: DbConfig): void {
-  state.config = {
-    host: (config.host || '').trim() || DEFAULT_CONFIG.host,
-    port: Number(config.port) || DEFAULT_CONFIG.port,
-    user: (config.user || '').trim() || DEFAULT_CONFIG.user,
-    password: config.password ?? '',
-    database: (config.database || '').trim() || DEFAULT_CONFIG.database,
+function normalizeDbConfig(config: DbConfig): DbConfig {
+  const host = String(config.host ?? '').trim();
+  const user = String(config.user ?? '').trim();
+  const database = String(config.database ?? '').trim();
+  const port = Number(config.port);
+
+  if (!host) throw new AppError('El servidor de MySQL es obligatorio.');
+  if (host.length > 255) throw new AppError('El servidor no puede superar 255 caracteres.');
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new AppError('El puerto de MySQL debe estar entre 1 y 65535.');
+  }
+  if (!user) throw new AppError('El usuario de MySQL es obligatorio.');
+  if (user.length > 100) throw new AppError('El usuario no puede superar 100 caracteres.');
+  if (!database) throw new AppError('La base de datos es obligatoria.');
+  if (database.length > 100) throw new AppError('La base de datos no puede superar 100 caracteres.');
+  if (String(config.password ?? '').length > 200) {
+    throw new AppError('La contraseña no puede superar 200 caracteres.');
+  }
+
+  return {
+    host,
+    port,
+    user,
+    password: String(config.password ?? ''),
+    database,
   };
+}
+
+export function saveConfig(config: DbConfig): void {
+  state.config = normalizeDbConfig(config);
   writeFileSync(configPath(), JSON.stringify(state.config, null, 2), 'utf8');
 }
 
@@ -123,18 +146,19 @@ export function friendlyDbError(error: unknown): string {
 export async function testConnection(config: DbConfig): Promise<{ ok: boolean; version: string | null; error: string | null }> {
   let connection: Awaited<ReturnType<typeof createConnection>> | null = null;
   try {
+    const normalized = normalizeDbConfig(config);
     connection = await createConnection({
-      host: config.host,
-      port: Number(config.port) || 3306,
-      user: config.user,
-      password: config.password,
-      database: config.database,
+      host: normalized.host,
+      port: normalized.port,
+      user: normalized.user,
+      password: normalized.password,
+      database: normalized.database,
       connectTimeout: 8_000,
     });
     const [rows] = await connection.query<RowDataPacket[]>('SELECT VERSION() AS version');
     return { ok: true, version: String(rows[0]?.version ?? ''), error: null };
   } catch (error) {
-    return { ok: false, version: null, error: friendlyDbError(error) };
+    return { ok: false, version: null, error: error instanceof AppError ? error.message : friendlyDbError(error) };
   } finally {
     if (connection) await connection.end().catch(() => undefined);
   }

@@ -3,7 +3,17 @@ import { randomUUID } from 'node:crypto';
 
 import { getPool } from '../db/connection';
 import { AppError, assert } from '../lib/errors';
-import { cleanText, idList, isoDate, oneOf, optionalId, requiredId } from '../lib/validate';
+import {
+  cleanText,
+  idList,
+  isoDate,
+  limitedText,
+  oneOf,
+  optionalDocument,
+  optionalId,
+  optionalPhone,
+  requiredId,
+} from '../lib/validate';
 import type {
   Cobro,
   Comprador,
@@ -279,16 +289,23 @@ function validateOperationInput(input: OperationInput) {
   const clienteId = optionalId(input.clienteId, 'El cliente');
   const vehiculoId = optionalId(input.vehiculoId, 'El vehículo');
   const organismoId = optionalId(input.organismoId, 'El organismo de tránsito');
-  const recibo = cleanText(input.recibo, 80);
-  const observaciones = cleanText(input.observaciones, 4000);
+  const recibo = limitedText(input.recibo, 'El recibo', 80);
+  const observaciones = limitedText(input.observaciones, 'Las observaciones', 4000);
 
   const comprador = input.comprador
     ? {
-        nombre: cleanText(input.comprador.nombre, 200),
-        documento: cleanText(input.comprador.documento, 50),
-        telefono: cleanText(input.comprador.telefono, 50),
+        nombre: limitedText(input.comprador.nombre, 'El nombre del comprador', 200),
+        documento: optionalDocument(input.comprador.documento, 'El documento del comprador'),
+        telefono: optionalPhone(input.comprador.telefono, 'El teléfono del comprador'),
       }
     : null;
+
+  if (comprador && (comprador.documento || comprador.telefono) && !comprador.nombre) {
+    throw new AppError('El nombre del comprador es obligatorio cuando se registran documento o teléfono.');
+  }
+  if (comprador?.nombre && comprador.nombre.length < 2) {
+    throw new AppError('El nombre del comprador debe tener al menos 2 caracteres.');
+  }
 
   return {
     fecha,

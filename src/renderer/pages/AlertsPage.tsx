@@ -8,6 +8,7 @@ import type {
   VencimientoInput,
   VencimientoVista,
 } from '../../shared/types';
+import { isValidISODate, isValidPhone } from '../../shared/validation';
 import { Icon } from '../components/Icon';
 import { ReasonDialog } from '../components/ReasonDialog';
 import { ReminderDialog } from '../components/ReminderDialog';
@@ -122,6 +123,7 @@ export function AlertsPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Vencimiento | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
+  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [saving, setSaving] = useState(false);
   const [reminder, setReminder] = useState<Vencimiento | null>(null);
   const [renewing, setRenewing] = useState<Vencimiento | null>(null);
@@ -169,6 +171,7 @@ export function AlertsPage() {
     const fechaBase = searchParams.get('fechaBase') || todayISO();
 
     setEditing(null);
+    setErrors({});
     setForm({
       ...emptyForm(),
       clienteId,
@@ -184,6 +187,7 @@ export function AlertsPage() {
 
   const openNew = () => {
     setEditing(null);
+    setErrors({});
     setForm(emptyForm());
     setFormOpen(true);
   };
@@ -193,6 +197,7 @@ export function AlertsPage() {
       clientPhones.current.set(vencimiento.clienteId, vencimiento.telefonoCliente);
     }
     setEditing(vencimiento);
+    setErrors({});
     setForm({
       clienteId: vencimiento.clienteId,
       clienteLabel: vencimiento.clienteNombre,
@@ -228,24 +233,35 @@ export function AlertsPage() {
   };
 
   const save = async () => {
+    const nextErrors: Record<string, string | undefined> = {};
+    const diasAviso = Number(form.diasAviso);
     if (!form.clienteId) {
-      toast.error('Selecciona el cliente');
-      return;
+      nextErrors.clienteId = 'Selecciona el cliente.';
     }
     if (!form.tipoServicio.trim()) {
-      toast.error('Selecciona el servicio');
-      return;
+      nextErrors.tipoServicio = 'Selecciona el servicio.';
+    } else if (form.tipoServicio.trim().length > 60) {
+      nextErrors.tipoServicio = 'El servicio no puede superar 60 caracteres.';
     }
     if (!form.fechaVencimiento) {
-      toast.error('Selecciona la fecha de vencimiento');
-      return;
+      nextErrors.fechaVencimiento = 'Selecciona la fecha de vencimiento.';
+    } else if (!isValidISODate(form.fechaVencimiento)) {
+      nextErrors.fechaVencimiento = 'Selecciona una fecha válida.';
     }
-
-    const diasAviso = Number(form.diasAviso);
     if (!Number.isInteger(diasAviso) || diasAviso < 0 || diasAviso > 365) {
-      toast.error('La anticipación debe estar entre 0 y 365 días');
-      return;
+      nextErrors.diasAviso = 'La anticipación debe estar entre 0 y 365 días.';
     }
+    if (form.descripcion.length > 200) {
+      nextErrors.descripcion = 'El detalle no puede superar 200 caracteres.';
+    }
+    if (form.telefono && !isValidPhone(form.telefono)) {
+      nextErrors.telefono = 'Escribe un teléfono de 7 a 15 dígitos.';
+    }
+    if (form.notas.length > 4000) {
+      nextErrors.notas = 'Las notas no pueden superar 4000 caracteres.';
+    }
+    setErrors(nextErrors);
+    if (Object.values(nextErrors).some(Boolean) || form.clienteId === null) return;
 
     const input: VencimientoInput = {
       clienteId: form.clienteId,
@@ -280,6 +296,14 @@ export function AlertsPage() {
     if (!renewing) return;
     if (renewForm.programar && !renewForm.fecha) {
       toast.error('Selecciona la fecha del próximo vencimiento');
+      return;
+    }
+    if (renewForm.programar && !isValidISODate(renewForm.fecha)) {
+      toast.error('La fecha del próximo vencimiento no es válida');
+      return;
+    }
+    if (renewForm.notas.length > 4000) {
+      toast.error('Las notas no pueden superar 4000 caracteres');
       return;
     }
 
@@ -727,13 +751,16 @@ export function AlertsPage() {
         }
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Cliente" required className="sm:col-span-2">
+          <Field label="Cliente" required error={errors.clienteId} className="sm:col-span-2">
             <SearchSelect
               value={form.clienteId}
               valueLabel={form.clienteLabel}
               placeholder="Buscar por nombre, documento o teléfono…"
               load={loadClients}
-              onChange={handleClientChange}
+              onChange={(clienteId, option) => {
+                handleClientChange(clienteId, option);
+                setErrors((current) => ({ ...current, clienteId: undefined }));
+              }}
             />
           </Field>
 
@@ -753,10 +780,13 @@ export function AlertsPage() {
             />
           </Field>
 
-          <Field label="Servicio" required>
+          <Field label="Servicio" required error={errors.tipoServicio}>
             <Select
               value={form.tipoServicio}
-              onChange={(event) => setForm((current) => ({ ...current, tipoServicio: event.target.value }))}
+              onChange={(event) => {
+                setForm((current) => ({ ...current, tipoServicio: event.target.value }));
+                setErrors((current) => ({ ...current, tipoServicio: undefined }));
+              }}
             >
               {serviceOptions.map((service) => (
                 <option key={service} value={service}>
@@ -766,24 +796,32 @@ export function AlertsPage() {
             </Select>
           </Field>
 
-          <Field label="Detalle" hint="Ej. SOAT todo riesgo, renovación anual…">
+          <Field label="Detalle" error={errors.descripcion} hint="Ej. SOAT todo riesgo, renovación anual…">
             <Input
               value={form.descripcion}
-              onChange={(event) => setForm((current) => ({ ...current, descripcion: event.target.value }))}
+              onChange={(event) => {
+                setForm((current) => ({ ...current, descripcion: event.target.value }));
+                setErrors((current) => ({ ...current, descripcion: undefined }));
+              }}
               placeholder="Opcional"
+              maxLength={200}
             />
           </Field>
 
-          <Field label="Fecha de vencimiento" required>
+          <Field label="Fecha de vencimiento" required error={errors.fechaVencimiento}>
             <Input
               type="date"
               value={form.fechaVencimiento}
-              onChange={(event) => setForm((current) => ({ ...current, fechaVencimiento: event.target.value }))}
+              onChange={(event) => {
+                setForm((current) => ({ ...current, fechaVencimiento: event.target.value }));
+                setErrors((current) => ({ ...current, fechaVencimiento: undefined }));
+              }}
             />
           </Field>
 
           <Field
             label="Avisar con anticipación"
+            error={errors.diasAviso}
             hint={`Aparecerá en el aviso de escritorio desde ${form.diasAviso || 0} días antes.`}
           >
             <div className="relative">
@@ -791,10 +829,13 @@ export function AlertsPage() {
                 type="number"
                 min={0}
                 max={365}
+                step={1}
+                inputMode="numeric"
                 value={form.diasAviso}
-                onChange={(event) =>
-                  setForm((current) => ({ ...current, diasAviso: Number(event.target.value) }))
-                }
+                onChange={(event) => {
+                  setForm((current) => ({ ...current, diasAviso: Number(event.target.value) }));
+                  setErrors((current) => ({ ...current, diasAviso: undefined }));
+                }}
                 className="pr-14"
               />
               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">
@@ -805,6 +846,7 @@ export function AlertsPage() {
 
           <Field
             label="Teléfono de contacto"
+            error={errors.telefono}
             hint={
               currentClientPhone
                 ? `Cliente: ${currentClientPhone}. Déjalo vacío para usar ese número.`
@@ -813,16 +855,25 @@ export function AlertsPage() {
           >
             <Input
               value={form.telefono}
-              onChange={(event) => setForm((current) => ({ ...current, telefono: event.target.value }))}
+              onChange={(event) => {
+                setForm((current) => ({ ...current, telefono: event.target.value }));
+                setErrors((current) => ({ ...current, telefono: undefined }));
+              }}
               placeholder="Opcional"
+              maxLength={30}
+              inputMode="tel"
             />
           </Field>
 
-          <Field label="Notas" className="sm:col-span-2">
+          <Field label="Notas" error={errors.notas} className="sm:col-span-2">
             <Textarea
               value={form.notas}
-              onChange={(event) => setForm((current) => ({ ...current, notas: event.target.value }))}
+              onChange={(event) => {
+                setForm((current) => ({ ...current, notas: event.target.value }));
+                setErrors((current) => ({ ...current, notas: undefined }));
+              }}
               placeholder="Información adicional para el seguimiento…"
+              maxLength={4000}
             />
           </Field>
         </div>
@@ -904,6 +955,7 @@ export function AlertsPage() {
         }
         confirmLabel="Descartar alerta"
         busy={actionBusy}
+        maxLength={300}
         onClose={() => setDismissing(null)}
         onConfirm={submitDismiss}
       />

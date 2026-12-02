@@ -8,6 +8,7 @@ export function ReasonDialog({
   subtitle,
   confirmLabel = 'Confirmar',
   busy = false,
+  maxLength = 500,
   onClose,
   onConfirm,
 }: {
@@ -16,6 +17,7 @@ export function ReasonDialog({
   subtitle?: string;
   confirmLabel?: string;
   busy?: boolean;
+  maxLength?: number;
   onClose: () => void;
   onConfirm: (motivo: string) => void;
 }) {
@@ -54,6 +56,7 @@ export function ReasonDialog({
           value={reason}
           onChange={(event) => setReason(event.target.value)}
           placeholder="Explica por qué se anula…"
+          maxLength={maxLength}
         />
       </Field>
     </Modal>

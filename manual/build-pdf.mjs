@@ -4,6 +4,7 @@
  */
 import { spawn } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -11,7 +12,7 @@ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const PORT = 9225;
 const HTML = path.resolve('manual/manual-usuario.html');
 const PDF = path.resolve('manual/manual-usuario.pdf');
-const PROFILE = path.resolve('.manual-pdf-profile');
+const PROFILE = path.join(os.tmpdir(), 'descar-manual-pdf-profile');
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

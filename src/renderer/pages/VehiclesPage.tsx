@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
 
 import type { Paged, Vehiculo, VehicleInput } from '../../shared/types';
+import {
+  ANIO_MAX,
+  ANIO_MIN,
+  isValidPlate,
+  isValidVin,
+  isValidYear,
+  normalizePlate,
+  normalizeVin,
+} from '../../shared/validation';
 import { Icon } from '../components/Icon';
 import {
   Button,
@@ -46,6 +55,7 @@ export function VehiclesPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Vehiculo | null>(null);
   const [form, setForm] = useState<VehicleInput>(EMPTY_VEHICLE);
+  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -55,6 +65,7 @@ export function VehiclesPage() {
   const openNew = () => {
     setEditing(null);
     setForm(EMPTY_VEHICLE);
+    setErrors({});
     setModalOpen(true);
   };
 
@@ -71,25 +82,58 @@ export function VehiclesPage() {
       servicio: vehicle.servicio,
       observaciones: vehicle.observaciones,
     });
+    setErrors({});
     setModalOpen(true);
   };
 
   const update = (field: keyof VehicleInput, value: string) => {
     setForm((current) => ({ ...current, [field]: value }));
+    setErrors((current) => ({ ...current, [field]: undefined }));
   };
 
   const save = async () => {
+    const nextErrors: Record<string, string | undefined> = {};
     if (!form.placa.trim()) {
-      toast.error('La placa es obligatoria');
-      return;
+      nextErrors.placa = 'La placa es obligatoria.';
+    } else if (!isValidPlate(form.placa)) {
+      nextErrors.placa = 'Usa entre 5 y 8 caracteres alfanuméricos.';
     }
+    if (form.anio !== null && !isValidYear(form.anio)) {
+      nextErrors.anio = `El año debe estar entre ${ANIO_MIN} y ${ANIO_MAX}.`;
+    }
+    if ((form.marca ?? '').length > 80) nextErrors.marca = 'La marca no puede superar 80 caracteres.';
+    if ((form.linea ?? '').length > 100) nextErrors.linea = 'La línea no puede superar 100 caracteres.';
+    if ((form.modelo ?? '').length > 20) nextErrors.modelo = 'El modelo no puede superar 20 caracteres.';
+    if (form.vin && !isValidVin(form.vin)) {
+      nextErrors.vin = 'Usa entre 6 y 17 caracteres alfanuméricos, sin I, O ni Q.';
+    }
+    if ((form.clase ?? '').length > 60) nextErrors.clase = 'La clase no puede superar 60 caracteres.';
+    if ((form.servicio ?? '').length > 60) nextErrors.servicio = 'El servicio no puede superar 60 caracteres.';
+    if ((form.observaciones ?? '').length > 4000) {
+      nextErrors.observaciones = 'Las observaciones no pueden superar 4000 caracteres.';
+    }
+    setErrors(nextErrors);
+    if (Object.values(nextErrors).some(Boolean)) return;
+
+    const input: VehicleInput = {
+      ...form,
+      placa: normalizePlate(form.placa),
+      marca: form.marca?.trim() || null,
+      linea: form.linea?.trim() || null,
+      modelo: form.modelo?.trim() || null,
+      vin: form.vin ? normalizeVin(form.vin) : null,
+      clase: form.clase?.trim() || null,
+      servicio: form.servicio?.trim() || null,
+      observaciones: form.observaciones?.trim() || null,
+    };
+
     setSaving(true);
     try {
       if (editing) {
-        await api.vehicles.update(editing.id, form);
+        await api.vehicles.update(editing.id, input);
         toast.success('Vehículo actualizado');
       } else {
-        await api.vehicles.create(form);
+        await api.vehicles.create(input);
         toast.success('Vehículo creado');
       }
       setModalOpen(false);
@@ -219,48 +263,83 @@ export function VehiclesPage() {
         }
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Placa" required>
+          <Field
+            label="Placa"
+            required
+            error={errors.placa}
+            hint="Ej. ABC123. Se guarda sin espacios ni guiones."
+          >
             <Input
               value={form.placa}
               onChange={(event) => update('placa', event.target.value.toUpperCase())}
               className="font-mono uppercase"
               autoFocus
-              maxLength={10}
+              maxLength={8}
             />
           </Field>
-          <Field label="Año">
+          <Field label="Año" error={errors.anio}>
             <Input
               type="number"
-              min={1950}
-              max={2100}
+              min={ANIO_MIN}
+              max={ANIO_MAX}
               value={form.anio ?? ''}
-              onChange={(event) =>
-                setForm((current) => ({ ...current, anio: event.target.value ? Number(event.target.value) : null }))
-              }
+              onChange={(event) => {
+                setForm((current) => ({
+                  ...current,
+                  anio: event.target.value ? Number(event.target.value) : null,
+                }));
+                setErrors((current) => ({ ...current, anio: undefined }));
+              }}
             />
           </Field>
-          <Field label="Marca">
-            <Input value={form.marca ?? ''} onChange={(event) => update('marca', event.target.value)} />
+          <Field label="Marca" error={errors.marca}>
+            <Input
+              value={form.marca ?? ''}
+              onChange={(event) => update('marca', event.target.value)}
+              maxLength={80}
+            />
           </Field>
-          <Field label="Línea">
-            <Input value={form.linea ?? ''} onChange={(event) => update('linea', event.target.value)} />
+          <Field label="Línea" error={errors.linea}>
+            <Input
+              value={form.linea ?? ''}
+              onChange={(event) => update('linea', event.target.value)}
+              maxLength={100}
+            />
           </Field>
-          <Field label="Modelo">
-            <Input value={form.modelo ?? ''} onChange={(event) => update('modelo', event.target.value)} />
+          <Field label="Modelo" error={errors.modelo}>
+            <Input
+              value={form.modelo ?? ''}
+              onChange={(event) => update('modelo', event.target.value)}
+              maxLength={20}
+            />
           </Field>
-          <Field label="VIN">
-            <Input value={form.vin ?? ''} onChange={(event) => update('vin', event.target.value)} />
+          <Field label="VIN" error={errors.vin} hint="6 a 17 caracteres. Opcional.">
+            <Input
+              value={form.vin ?? ''}
+              onChange={(event) => update('vin', event.target.value.toUpperCase())}
+              maxLength={17}
+              className="font-mono uppercase"
+            />
           </Field>
-          <Field label="Clase">
-            <Input value={form.clase ?? ''} onChange={(event) => update('clase', event.target.value)} />
+          <Field label="Clase" error={errors.clase}>
+            <Input
+              value={form.clase ?? ''}
+              onChange={(event) => update('clase', event.target.value)}
+              maxLength={60}
+            />
           </Field>
-          <Field label="Servicio">
-            <Input value={form.servicio ?? ''} onChange={(event) => update('servicio', event.target.value)} />
+          <Field label="Servicio" error={errors.servicio}>
+            <Input
+              value={form.servicio ?? ''}
+              onChange={(event) => update('servicio', event.target.value)}
+              maxLength={60}
+            />
           </Field>
-          <Field label="Observaciones" className="sm:col-span-2">
+          <Field label="Observaciones" error={errors.observaciones} className="sm:col-span-2">
             <Textarea
               value={form.observaciones ?? ''}
               onChange={(event) => update('observaciones', event.target.value)}
+              maxLength={4000}
             />
           </Field>
         </div>

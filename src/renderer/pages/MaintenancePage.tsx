@@ -198,6 +198,7 @@ export function MaintenancePage() {
                     onChange={(event) => setConfirmCleanup(event.target.value.toUpperCase())}
                     placeholder="ELIMINAR"
                     className="font-mono uppercase"
+                    maxLength={9}
                   />
                 </div>
                 <Button
@@ -251,6 +252,7 @@ export function MaintenancePage() {
                   onChange={(event) => setConfirmSettle(event.target.value.toUpperCase())}
                   placeholder="CONCILIAR"
                   className="font-mono uppercase"
+                  maxLength={9}
                   disabled={data.historicosSinConciliar === 0}
                 />
               </div>

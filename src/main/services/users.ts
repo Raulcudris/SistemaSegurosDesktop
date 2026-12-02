@@ -43,7 +43,7 @@ function mapUser(row: UsuarioRow): UsuarioListItem {
 }
 
 function cleanNombre(value: unknown): string {
-  const nombre = requiredText(value, 'El nombre', 150);
+  const nombre = requiredText(value, 'El nombre', 200);
   assert(nombre.length >= 2, 'El nombre debe tener al menos 2 caracteres.');
   return nombre;
 }

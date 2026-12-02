@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { isValidISODate } from '../../shared/validation';
 import type { ImportHistoryItem, ImportPreviewResult, ImportResult, ImportPreviewRow } from '../../shared/types';
 import { Icon } from '../components/Icon';
 import {
@@ -121,6 +122,10 @@ export function ImportPage() {
     if (!preview) return;
     if (needsEstimatedDate) {
       toast.error('Indica una fecha estimada', 'Hay filas sin fecha y decidiste incluirlas.');
+      return;
+    }
+    if (fechaEstimada && !isValidISODate(fechaEstimada)) {
+      toast.error('La fecha estimada no es válida', 'Selecciona una fecha correcta.');
       return;
     }
 

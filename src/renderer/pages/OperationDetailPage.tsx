@@ -6,6 +6,12 @@ import type {
   OperacionDetalle,
   Pago,
 } from '../../shared/types';
+import {
+  MAX_DINERO,
+  isValidDateTime,
+  isValidMoney,
+  isValidNonNegativeMoney,
+} from '../../shared/validation';
 import { Icon, type IconName } from '../components/Icon';
 import { ReasonDialog } from '../components/ReasonDialog';
 import {
@@ -58,6 +64,7 @@ export function OperationDetailPage() {
 
   const [chargeRows, setChargeRows] = useState<ChargeRow[]>([]);
   const [charges, setCharges] = useState<Record<number, number>>({});
+  const [chargeError, setChargeError] = useState<string | null>(null);
   const [savingCharges, setSavingCharges] = useState(false);
   const initialized = useRef<number | null>(null);
 
@@ -69,6 +76,7 @@ export function OperationDetailPage() {
     referencia: '',
     observacion: '',
   });
+  const [paymentErrors, setPaymentErrors] = useState<Record<string, string | undefined>>({});
   const [paymentSaving, setPaymentSaving] = useState(false);
 
   const [expenseOpen, setExpenseOpen] = useState(false);
@@ -80,6 +88,7 @@ export function OperationDetailPage() {
     referencia: '',
     observacion: '',
   });
+  const [expenseErrors, setExpenseErrors] = useState<Record<string, string | undefined>>({});
   const [expenseSaving, setExpenseSaving] = useState(false);
 
   const [cancelPaymentId, setCancelPaymentId] = useState<number | null>(null);
@@ -141,6 +150,14 @@ export function OperationDetailPage() {
   const activeExpenses = operation.egresos.filter((expense) => !expense.anulado);
 
   const saveCharges = async () => {
+    const invalid = chargeRows.find((row) => !isValidNonNegativeMoney(charges[row.id] ?? 0));
+    if (invalid) {
+      setChargeError(
+        `El valor de «${invalid.nombre}» debe ser un número entre 0 y ${MAX_DINERO.toLocaleString('es-CO')}.`,
+      );
+      return;
+    }
+    setChargeError(null);
     setSavingCharges(true);
     try {
       await api.operations.saveCharges(
@@ -157,6 +174,7 @@ export function OperationDetailPage() {
   };
 
   const openPayment = () => {
+    setPaymentErrors({});
     setPaymentForm({
       medioPagoId: catalogs.mediosPago[0]?.id ?? 0,
       fecha: nowInput(),
@@ -168,15 +186,39 @@ export function OperationDetailPage() {
   };
 
   const submitPayment = async () => {
+    const nextErrors: Record<string, string | undefined> = {};
+    const valor = Number(paymentForm.valor);
+    if (!paymentForm.medioPagoId) {
+      nextErrors.medioPagoId = 'Selecciona el medio de pago.';
+    }
+    if (!paymentForm.fecha) {
+      nextErrors.fecha = 'La fecha y hora son obligatorias.';
+    } else if (!isValidDateTime(paymentForm.fecha)) {
+      nextErrors.fecha = 'Selecciona una fecha y hora válidas.';
+    }
+    if (!isValidMoney(valor)) {
+      nextErrors.valor = 'El valor debe ser mayor que cero.';
+    } else if (valor > operation.saldo) {
+      nextErrors.valor = `El pago no puede superar el saldo pendiente (${money(operation.saldo)}).`;
+    }
+    if (paymentForm.referencia.length > 120) {
+      nextErrors.referencia = 'La referencia no puede superar 120 caracteres.';
+    }
+    if (paymentForm.observacion.length > 2000) {
+      nextErrors.observacion = 'La observación no puede superar 2000 caracteres.';
+    }
+    setPaymentErrors(nextErrors);
+    if (Object.values(nextErrors).some(Boolean)) return;
+
     setPaymentSaving(true);
     try {
       await api.payments.create({
         operacionId: operation.id,
         medioPagoId: Number(paymentForm.medioPagoId),
         fecha: paymentForm.fecha,
-        valor: Number(paymentForm.valor),
-        referencia: paymentForm.referencia || null,
-        observacion: paymentForm.observacion || null,
+        valor,
+        referencia: paymentForm.referencia.trim() || null,
+        observacion: paymentForm.observacion.trim() || null,
       });
       toast.success('Pago registrado correctamente');
       setPaymentOpen(false);
@@ -189,6 +231,7 @@ export function OperationDetailPage() {
   };
 
   const openExpense = () => {
+    setExpenseErrors({});
     setExpenseForm({
       conceptoId: catalogs.conceptosEgreso[0]?.id ?? 0,
       fecha: todayISO(),
@@ -201,16 +244,39 @@ export function OperationDetailPage() {
   };
 
   const submitExpense = async () => {
+    const nextErrors: Record<string, string | undefined> = {};
+    const valor = Number(expenseForm.valor);
+    if (!expenseForm.conceptoId) {
+      nextErrors.conceptoId = 'Selecciona el concepto.';
+    }
+    if (!expenseForm.fecha) {
+      nextErrors.fecha = 'La fecha es obligatoria.';
+    }
+    if (!isValidMoney(valor)) {
+      nextErrors.valor = 'El valor debe ser mayor que cero.';
+    }
+    if (expenseForm.beneficiario.length > 200) {
+      nextErrors.beneficiario = 'El beneficiario no puede superar 200 caracteres.';
+    }
+    if (expenseForm.referencia.length > 120) {
+      nextErrors.referencia = 'La referencia no puede superar 120 caracteres.';
+    }
+    if (expenseForm.observacion.length > 2000) {
+      nextErrors.observacion = 'La observación no puede superar 2000 caracteres.';
+    }
+    setExpenseErrors(nextErrors);
+    if (Object.values(nextErrors).some(Boolean)) return;
+
     setExpenseSaving(true);
     try {
       await api.expenses.create({
         operacionId: operation.id,
         conceptoId: Number(expenseForm.conceptoId),
         fecha: expenseForm.fecha,
-        valor: Number(expenseForm.valor),
-        beneficiario: expenseForm.beneficiario || null,
-        referencia: expenseForm.referencia || null,
-        observacion: expenseForm.observacion || null,
+        valor,
+        beneficiario: expenseForm.beneficiario.trim() || null,
+        referencia: expenseForm.referencia.trim() || null,
+        observacion: expenseForm.observacion.trim() || null,
       });
       toast.success('Egreso registrado');
       setExpenseOpen(false);
@@ -418,7 +484,9 @@ export function OperationDetailPage() {
                         <Input
                           type="number"
                           min={0}
-                          step={1000}
+                          max={MAX_DINERO}
+                          step="0.01"
+                          inputMode="decimal"
                           value={charges[row.id] ?? ''}
                           onChange={(event) =>
                             setCharges((current) => ({ ...current, [row.id]: Number(event.target.value) || 0 }))
@@ -438,6 +506,11 @@ export function OperationDetailPage() {
                 </tr>
               </tfoot>
             </table>
+            {chargeError ? (
+              <p className="border-t border-rose-100 bg-rose-50 px-4 py-2 text-xs font-medium text-rose-700">
+                {chargeError}
+              </p>
+            ) : null}
           </div>
         </Card>
 
@@ -548,19 +621,27 @@ export function OperationDetailPage() {
         }
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Valor" required>
+          <Field label="Valor" required error={paymentErrors.valor}>
             <Input
               type="number"
               min={1}
               max={operation.saldo}
+              step="0.01"
+              inputMode="decimal"
               value={paymentForm.valor}
-              onChange={(event) => setPaymentForm((current) => ({ ...current, valor: event.target.value }))}
+              onChange={(event) => {
+                setPaymentForm((current) => ({ ...current, valor: event.target.value }));
+                setPaymentErrors((current) => ({ ...current, valor: undefined }));
+              }}
             />
           </Field>
-          <Field label="Medio de pago" required>
+          <Field label="Medio de pago" required error={paymentErrors.medioPagoId}>
             <Select
               value={paymentForm.medioPagoId}
-              onChange={(event) => setPaymentForm((current) => ({ ...current, medioPagoId: Number(event.target.value) }))}
+              onChange={(event) => {
+                setPaymentForm((current) => ({ ...current, medioPagoId: Number(event.target.value) }));
+                setPaymentErrors((current) => ({ ...current, medioPagoId: undefined }));
+              }}
             >
               {catalogs.mediosPago.map((medio) => (
                 <option key={medio.id} value={medio.id}>
@@ -569,25 +650,36 @@ export function OperationDetailPage() {
               ))}
             </Select>
           </Field>
-          <Field label="Fecha" required>
+          <Field label="Fecha" required error={paymentErrors.fecha}>
             <Input
               type="datetime-local"
               value={paymentForm.fecha}
-              onChange={(event) => setPaymentForm((current) => ({ ...current, fecha: event.target.value }))}
+              onChange={(event) => {
+                setPaymentForm((current) => ({ ...current, fecha: event.target.value }));
+                setPaymentErrors((current) => ({ ...current, fecha: undefined }));
+              }}
             />
           </Field>
-          <Field label="Referencia">
+          <Field label="Referencia" error={paymentErrors.referencia}>
             <Input
               value={paymentForm.referencia}
-              onChange={(event) => setPaymentForm((current) => ({ ...current, referencia: event.target.value }))}
+              onChange={(event) => {
+                setPaymentForm((current) => ({ ...current, referencia: event.target.value }));
+                setPaymentErrors((current) => ({ ...current, referencia: undefined }));
+              }}
               placeholder="Número de transferencia, etc."
+              maxLength={120}
             />
           </Field>
-          <Field label="Observación" className="sm:col-span-2">
+          <Field label="Observación" error={paymentErrors.observacion} className="sm:col-span-2">
             <Textarea
               value={paymentForm.observacion}
-              onChange={(event) => setPaymentForm((current) => ({ ...current, observacion: event.target.value }))}
+              onChange={(event) => {
+                setPaymentForm((current) => ({ ...current, observacion: event.target.value }));
+                setPaymentErrors((current) => ({ ...current, observacion: undefined }));
+              }}
               placeholder="Detalle opcional del pago…"
+              maxLength={2000}
             />
           </Field>
         </div>
@@ -615,10 +707,13 @@ export function OperationDetailPage() {
         }
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Concepto" required>
+          <Field label="Concepto" required error={expenseErrors.conceptoId}>
             <Select
               value={expenseForm.conceptoId}
-              onChange={(event) => setExpenseForm((current) => ({ ...current, conceptoId: Number(event.target.value) }))}
+              onChange={(event) => {
+                setExpenseForm((current) => ({ ...current, conceptoId: Number(event.target.value) }));
+                setExpenseErrors((current) => ({ ...current, conceptoId: undefined }));
+              }}
             >
               {catalogs.conceptosEgreso.map((concept) => (
                 <option key={concept.id} value={concept.id}>
@@ -627,37 +722,57 @@ export function OperationDetailPage() {
               ))}
             </Select>
           </Field>
-          <Field label="Valor" required>
+          <Field label="Valor" required error={expenseErrors.valor}>
             <Input
               type="number"
               min={1}
+              step="0.01"
+              inputMode="decimal"
               value={expenseForm.valor}
-              onChange={(event) => setExpenseForm((current) => ({ ...current, valor: event.target.value }))}
+              onChange={(event) => {
+                setExpenseForm((current) => ({ ...current, valor: event.target.value }));
+                setExpenseErrors((current) => ({ ...current, valor: undefined }));
+              }}
             />
           </Field>
-          <Field label="Fecha" required>
+          <Field label="Fecha" required error={expenseErrors.fecha}>
             <Input
               type="date"
               value={expenseForm.fecha}
-              onChange={(event) => setExpenseForm((current) => ({ ...current, fecha: event.target.value }))}
+              onChange={(event) => {
+                setExpenseForm((current) => ({ ...current, fecha: event.target.value }));
+                setExpenseErrors((current) => ({ ...current, fecha: undefined }));
+              }}
             />
           </Field>
-          <Field label="Beneficiario">
+          <Field label="Beneficiario" error={expenseErrors.beneficiario}>
             <Input
               value={expenseForm.beneficiario}
-              onChange={(event) => setExpenseForm((current) => ({ ...current, beneficiario: event.target.value }))}
+              onChange={(event) => {
+                setExpenseForm((current) => ({ ...current, beneficiario: event.target.value }));
+                setExpenseErrors((current) => ({ ...current, beneficiario: undefined }));
+              }}
+              maxLength={200}
             />
           </Field>
-          <Field label="Referencia">
+          <Field label="Referencia" error={expenseErrors.referencia}>
             <Input
               value={expenseForm.referencia}
-              onChange={(event) => setExpenseForm((current) => ({ ...current, referencia: event.target.value }))}
+              onChange={(event) => {
+                setExpenseForm((current) => ({ ...current, referencia: event.target.value }));
+                setExpenseErrors((current) => ({ ...current, referencia: undefined }));
+              }}
+              maxLength={120}
             />
           </Field>
-          <Field label="Observación" className="sm:col-span-2">
+          <Field label="Observación" error={expenseErrors.observacion} className="sm:col-span-2">
             <Textarea
               value={expenseForm.observacion}
-              onChange={(event) => setExpenseForm((current) => ({ ...current, observacion: event.target.value }))}
+              onChange={(event) => {
+                setExpenseForm((current) => ({ ...current, observacion: event.target.value }));
+                setExpenseErrors((current) => ({ ...current, observacion: undefined }));
+              }}
+              maxLength={2000}
             />
           </Field>
         </div>

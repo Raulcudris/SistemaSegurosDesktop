@@ -115,6 +115,7 @@ export function SearchSelect({
               onChange={(event) => setTerm(event.target.value)}
               placeholder="Escribir para buscar…"
               className="h-6 w-full border-0 bg-transparent text-xs text-slate-700 outline-none placeholder:text-slate-400"
+              maxLength={200}
             />
             {loading ? <Spinner size={13} className="shrink-0 text-brand-500" /> : null}
           </div>

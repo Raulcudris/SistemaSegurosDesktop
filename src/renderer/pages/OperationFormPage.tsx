@@ -2,6 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import type { Catalogos, EstadoOperacion, OperacionDetalle } from '../../shared/types';
+import {
+  isValidDocument,
+  isValidISODate,
+  isValidPhone,
+  isValidPlate,
+  normalizeDocument,
+  normalizePhone,
+} from '../../shared/validation';
 import { Icon } from '../components/Icon';
 import { SearchSelect, type SelectOption } from '../components/SearchSelect';
 import {
@@ -72,6 +80,7 @@ export function OperationFormPage() {
   );
 
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [saving, setSaving] = useState(false);
   const initialized = useRef<string>('');
 
@@ -82,6 +91,7 @@ export function OperationFormPage() {
     initialized.current = key;
 
     const { operation } = data;
+    setErrors({});
     if (!operation) {
       setForm({ ...EMPTY_FORM, fecha: todayISO() });
       return;
@@ -138,6 +148,14 @@ export function OperationFormPage() {
   );
 
   const createClient = async (nombre: string): Promise<SelectOption> => {
+    if (nombre.trim().length < 2) {
+      toast.error('El nombre del cliente debe tener al menos 2 caracteres.');
+      throw new Error('Nombre de cliente inválido.');
+    }
+    if (nombre.trim().length > 200) {
+      toast.error('El nombre del cliente no puede superar 200 caracteres.');
+      throw new Error('Nombre de cliente inválido.');
+    }
     try {
       const client = await api.clients.create({
         nombre,
@@ -158,6 +176,10 @@ export function OperationFormPage() {
   };
 
   const createVehicle = async (placa: string): Promise<SelectOption> => {
+    if (!isValidPlate(placa)) {
+      toast.error('Placa inválida', 'Usa entre 5 y 8 caracteres alfanuméricos.');
+      throw new Error('Placa inválida.');
+    }
     try {
       const vehicle = await api.vehicles.create({
         placa,
@@ -199,10 +221,37 @@ export function OperationFormPage() {
   };
 
   const submit = async () => {
+    const nextErrors: Record<string, string | undefined> = {};
     if (!form.fecha) {
-      toast.error('La fecha es obligatoria');
-      return;
+      nextErrors.fecha = 'La fecha es obligatoria.';
+    } else if (!isValidISODate(form.fecha)) {
+      nextErrors.fecha = 'Selecciona una fecha válida.';
     }
+    if (form.recibo.length > 80) {
+      nextErrors.recibo = 'El recibo no puede superar 80 caracteres.';
+    }
+    if (form.observaciones.length > 4000) {
+      nextErrors.observaciones = 'Las observaciones no pueden superar 4000 caracteres.';
+    }
+    if (form.compradorNombre.trim().length > 200) {
+      nextErrors.compradorNombre = 'El nombre no puede superar 200 caracteres.';
+    } else if (form.compradorNombre.trim().length === 1) {
+      nextErrors.compradorNombre = 'El nombre debe tener al menos 2 caracteres.';
+    }
+    if (form.compradorDocumento && !isValidDocument(form.compradorDocumento)) {
+      nextErrors.compradorDocumento = 'Usa entre 3 y 30 caracteres alfanuméricos, sin espacios.';
+    }
+    if (form.compradorTelefono && !isValidPhone(form.compradorTelefono)) {
+      nextErrors.compradorTelefono = 'Escribe un teléfono de 7 a 15 dígitos.';
+    }
+    if (
+      (form.compradorDocumento || form.compradorTelefono) &&
+      !form.compradorNombre.trim()
+    ) {
+      nextErrors.compradorNombre = 'Escribe el nombre del comprador.';
+    }
+    setErrors(nextErrors);
+    if (Object.values(nextErrors).some(Boolean)) return;
 
     setSaving(true);
     try {
@@ -211,16 +260,18 @@ export function OperationFormPage() {
         clienteId: form.clienteId,
         vehiculoId: form.vehiculoId,
         organismoId: form.organismoId,
-        recibo: form.recibo || null,
+        recibo: form.recibo.trim() || null,
         estado: form.estado,
-        observaciones: form.observaciones || null,
+        observaciones: form.observaciones.trim() || null,
         tramites: form.tramites,
         comprador:
-          form.compradorNombre || form.compradorDocumento || form.compradorTelefono
+          form.compradorNombre.trim() || form.compradorDocumento || form.compradorTelefono
             ? {
-                nombre: form.compradorNombre || null,
-                documento: form.compradorDocumento || null,
-                telefono: form.compradorTelefono || null,
+                nombre: form.compradorNombre.trim() || null,
+                documento: form.compradorDocumento
+                  ? normalizeDocument(form.compradorDocumento)
+                  : null,
+                telefono: form.compradorTelefono ? normalizePhone(form.compradorTelefono) : null,
               }
             : null,
       };
@@ -298,11 +349,14 @@ export function OperationFormPage() {
           <Card>
             <CardHeader title="Datos generales" />
             <div className="grid gap-4 p-5 sm:grid-cols-2">
-              <Field label="Fecha" required>
+              <Field label="Fecha" required error={errors.fecha}>
                 <Input
                   type="date"
                   value={form.fecha}
-                  onChange={(event) => setForm((current) => ({ ...current, fecha: event.target.value }))}
+                  onChange={(event) => {
+                    setForm((current) => ({ ...current, fecha: event.target.value }));
+                    setErrors((current) => ({ ...current, fecha: undefined }));
+                  }}
                 />
               </Field>
 
@@ -375,11 +429,19 @@ export function OperationFormPage() {
                 />
               </Field>
 
-              <Field label="Recibo" hint="Número de recibo. Si el archivo histórico trae un medio de pago, se conserva igual.">
+              <Field
+                label="Recibo"
+                error={errors.recibo}
+                hint="Número de recibo. Si el archivo histórico trae un medio de pago, se conserva igual."
+              >
                 <Input
                   value={form.recibo}
-                  onChange={(event) => setForm((current) => ({ ...current, recibo: event.target.value }))}
+                  onChange={(event) => {
+                    setForm((current) => ({ ...current, recibo: event.target.value }));
+                    setErrors((current) => ({ ...current, recibo: undefined }));
+                  }}
                   placeholder="Ej. 1024"
+                  maxLength={80}
                 />
               </Field>
             </div>
@@ -388,22 +450,36 @@ export function OperationFormPage() {
           <Card>
             <CardHeader title="Comprador" subtitle="Datos opcionales del comprador del vehículo" />
             <div className="grid gap-4 p-5 sm:grid-cols-3">
-              <Field label="Nombre">
+              <Field label="Nombre" error={errors.compradorNombre}>
                 <Input
                   value={form.compradorNombre}
-                  onChange={(event) => setForm((current) => ({ ...current, compradorNombre: event.target.value }))}
+                  onChange={(event) => {
+                    setForm((current) => ({ ...current, compradorNombre: event.target.value }));
+                    setErrors((current) => ({ ...current, compradorNombre: undefined }));
+                  }}
+                  maxLength={200}
                 />
               </Field>
-              <Field label="Documento">
+              <Field label="Documento" error={errors.compradorDocumento}>
                 <Input
                   value={form.compradorDocumento}
-                  onChange={(event) => setForm((current) => ({ ...current, compradorDocumento: event.target.value }))}
+                  onChange={(event) => {
+                    setForm((current) => ({ ...current, compradorDocumento: event.target.value }));
+                    setErrors((current) => ({ ...current, compradorDocumento: undefined }));
+                  }}
+                  maxLength={30}
+                  inputMode="text"
                 />
               </Field>
-              <Field label="Teléfono">
+              <Field label="Teléfono" error={errors.compradorTelefono}>
                 <Input
                   value={form.compradorTelefono}
-                  onChange={(event) => setForm((current) => ({ ...current, compradorTelefono: event.target.value }))}
+                  onChange={(event) => {
+                    setForm((current) => ({ ...current, compradorTelefono: event.target.value }));
+                    setErrors((current) => ({ ...current, compradorTelefono: undefined }));
+                  }}
+                  maxLength={30}
+                  inputMode="tel"
                 />
               </Field>
             </div>
@@ -443,10 +519,17 @@ export function OperationFormPage() {
             <div className="p-4">
               <Textarea
                 value={form.observaciones}
-                onChange={(event) => setForm((current) => ({ ...current, observaciones: event.target.value }))}
+                onChange={(event) => {
+                  setForm((current) => ({ ...current, observaciones: event.target.value }));
+                  setErrors((current) => ({ ...current, observaciones: undefined }));
+                }}
                 placeholder="Notas internas de la operación…"
                 className="min-h-[140px]"
+                maxLength={4000}
               />
+              {errors.observaciones ? (
+                <p className="mt-1 text-xs font-medium text-rose-600">{errors.observaciones}</p>
+              ) : null}
             </div>
           </Card>
         </div>

@@ -8,6 +8,7 @@ import type {
   UsuarioListItem,
   UsuarioRol,
 } from '../../shared/types';
+import { MAX_PASSWORD } from '../../shared/validation';
 import { Icon } from '../components/Icon';
 import { PasswordInput, passwordChecks } from '../components/PasswordInput';
 import {
@@ -68,6 +69,8 @@ function validatePassword(password: string, confirmar: string) {
 
   if (!checks.length || !checks.letter || !checks.number) {
     errors.password = 'Usa al menos 8 caracteres, una letra y un número.';
+  } else if (password.length > MAX_PASSWORD) {
+    errors.password = `La contraseña no puede superar ${MAX_PASSWORD} caracteres.`;
   }
   if (password !== confirmar) {
     errors.confirmar = 'Las contraseñas no coinciden.';
@@ -149,6 +152,8 @@ export function UsersPage() {
 
     if (form.nombre.trim().length < 2) {
       nextErrors.nombre = 'Escribe el nombre completo (mínimo 2 caracteres).';
+    } else if (form.nombre.trim().length > 200) {
+      nextErrors.nombre = 'El nombre no puede superar 200 caracteres.';
     }
     if (!USERNAME_PATTERN.test(form.usuario.trim())) {
       nextErrors.usuario = 'Entre 3 y 60 caracteres: letras sin tildes, números, punto, guion o guion bajo.';
@@ -450,6 +455,7 @@ export function UsersPage() {
               placeholder="Ej. María Fernanda López"
               autoComplete="off"
               autoFocus
+              maxLength={200}
             />
           </Field>
 
@@ -469,6 +475,7 @@ export function UsersPage() {
               autoComplete="off"
               autoCapitalize="none"
               spellCheck={false}
+              maxLength={60}
             />
           </Field>
 
@@ -510,6 +517,7 @@ export function UsersPage() {
                   placeholder="Crea una contraseña segura"
                   autoComplete="new-password"
                   showStrength
+                  maxLength={MAX_PASSWORD}
                 />
               </Field>
 
@@ -524,6 +532,7 @@ export function UsersPage() {
                   onChange={(value) => updateForm('confirmar', value)}
                   placeholder="Repite la contraseña"
                   autoComplete="new-password"
+                  maxLength={MAX_PASSWORD}
                 />
               </Field>
             </>
@@ -585,6 +594,7 @@ export function UsersPage() {
               autoComplete="new-password"
               showStrength
               autoFocus
+              maxLength={MAX_PASSWORD}
             />
           </Field>
           <Field label="Confirmar contraseña" required error={resetErrors.confirmar}>
@@ -596,6 +606,7 @@ export function UsersPage() {
               }}
               placeholder="Repite la nueva contraseña"
               autoComplete="new-password"
+              maxLength={MAX_PASSWORD}
             />
           </Field>
 

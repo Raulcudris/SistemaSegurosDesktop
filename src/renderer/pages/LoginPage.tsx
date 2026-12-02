@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 
 import type { DbConfig } from '../../shared/types';
+import { MAX_PASSWORD } from '../../shared/validation';
 import logoDescar from '../assets/logo-descar.png';
 import { Icon } from '../components/Icon';
 import { PasswordInput, passwordChecks } from '../components/PasswordInput';
@@ -45,6 +46,7 @@ export function LoginPage() {
 
   const [connectionOpen, setConnectionOpen] = useState(false);
   const [dbForm, setDbForm] = useState<DbConfig>(DEFAULTS);
+  const [dbErrors, setDbErrors] = useState<Record<string, string | undefined>>({});
   const [testingDb, setTestingDb] = useState(false);
   const [savingDb, setSavingDb] = useState(false);
   const [dbTest, setDbTest] = useState<DbTestResult | null>(null);
@@ -136,20 +138,36 @@ export function LoginPage() {
       password: '',
       database: info?.db.database ?? DEFAULTS.database,
     });
+    setDbErrors({});
     setDbTest(null);
     setConnectionOpen(true);
   };
 
   const updateDb = (field: keyof DbConfig, value: string | number) => {
     setDbForm((current) => ({ ...current, [field]: value }));
+    setDbErrors((current) => ({ ...current, [field]: undefined }));
     setDbTest(null);
   };
 
-  const testDatabase = async () => {
-    if (!dbForm.host.trim() || !dbForm.user.trim() || !dbForm.database.trim()) {
-      toast.error('Completa host, usuario y base de datos.');
-      return;
+  const validateDb = (): boolean => {
+    const nextErrors: Record<string, string | undefined> = {};
+    const port = Number(dbForm.port);
+    if (!dbForm.host.trim()) nextErrors.host = 'El servidor es obligatorio.';
+    else if (dbForm.host.trim().length > 255) nextErrors.host = 'El servidor no puede superar 255 caracteres.';
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      nextErrors.port = 'El puerto debe ser un número entero entre 1 y 65535.';
     }
+    if (!dbForm.user.trim()) nextErrors.user = 'El usuario es obligatorio.';
+    else if (dbForm.user.trim().length > 100) nextErrors.user = 'El usuario no puede superar 100 caracteres.';
+    if (!dbForm.database.trim()) nextErrors.database = 'La base de datos es obligatoria.';
+    else if (dbForm.database.trim().length > 100) nextErrors.database = 'La base de datos no puede superar 100 caracteres.';
+    if (dbForm.password.length > 200) nextErrors.password = 'La contraseña no puede superar 200 caracteres.';
+    setDbErrors(nextErrors);
+    return !Object.values(nextErrors).some(Boolean);
+  };
+
+  const testDatabase = async () => {
+    if (!validateDb()) return;
 
     setTestingDb(true);
     setDbTest(null);
@@ -166,10 +184,7 @@ export function LoginPage() {
   };
 
   const saveDatabase = async () => {
-    if (!dbForm.host.trim() || !dbForm.user.trim() || !dbForm.database.trim()) {
-      toast.error('Completa host, usuario y base de datos.');
-      return;
-    }
+    if (!validateDb()) return;
 
     setSavingDb(true);
     setDbTest(null);
@@ -346,6 +361,7 @@ export function LoginPage() {
                         placeholder="Ej. Raúl Cudris"
                         autoComplete="name"
                         autoFocus
+                        maxLength={200}
                       />
                     </Field>
                     <Field
@@ -360,6 +376,7 @@ export function LoginPage() {
                         autoComplete="username"
                         autoCapitalize="none"
                         spellCheck={false}
+                        maxLength={60}
                       />
                     </Field>
                     <Field
@@ -374,6 +391,7 @@ export function LoginPage() {
                         autoComplete="new-password"
                         name="password"
                         showStrength
+                        maxLength={MAX_PASSWORD}
                       />
                     </Field>
                     <Field label="Confirmar contraseña" required>
@@ -383,6 +401,7 @@ export function LoginPage() {
                         placeholder="Repite la contraseña"
                         autoComplete="new-password"
                         name="confirmar"
+                        maxLength={MAX_PASSWORD}
                       />
                     </Field>
 
@@ -434,6 +453,7 @@ export function LoginPage() {
                         autoCapitalize="none"
                         spellCheck={false}
                         autoFocus
+                        maxLength={60}
                       />
                     </Field>
                     <Field label="Contraseña" required>
@@ -443,6 +463,7 @@ export function LoginPage() {
                         placeholder="Tu contraseña"
                         autoComplete="current-password"
                         name="password"
+                        maxLength={MAX_PASSWORD}
                       />
                     </Field>
 
@@ -517,43 +538,49 @@ export function LoginPage() {
         }
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Host" required>
+          <Field label="Host" required error={dbErrors.host}>
             <Input
               value={dbForm.host}
               onChange={(event) => updateDb('host', event.target.value)}
               placeholder="localhost"
+              maxLength={255}
             />
           </Field>
-          <Field label="Puerto" required>
+          <Field label="Puerto" required error={dbErrors.port}>
             <Input
               type="number"
               min={1}
               max={65535}
+              step={1}
+              inputMode="numeric"
               value={dbForm.port}
-              onChange={(event) => updateDb('port', Number(event.target.value) || 3306)}
+              onChange={(event) => updateDb('port', Number(event.target.value))}
             />
           </Field>
-          <Field label="Usuario de MySQL" required>
+          <Field label="Usuario de MySQL" required error={dbErrors.user}>
             <Input
               value={dbForm.user}
               onChange={(event) => updateDb('user', event.target.value)}
               placeholder="root"
+              maxLength={100}
             />
           </Field>
-          <Field label="Contraseña de MySQL" hint="Escríbela para guardar.">
+          <Field label="Contraseña de MySQL" error={dbErrors.password} hint="Escríbela solo si es necesaria.">
             <Input
               type="password"
               value={dbForm.password}
               onChange={(event) => updateDb('password', event.target.value)}
               placeholder="root"
               autoComplete="off"
+              maxLength={200}
             />
           </Field>
-          <Field label="Base de datos" required className="sm:col-span-2">
+          <Field label="Base de datos" required error={dbErrors.database} className="sm:col-span-2">
             <Input
               value={dbForm.database}
               onChange={(event) => updateDb('database', event.target.value)}
               placeholder="sistema_oficina"
+              maxLength={100}
             />
           </Field>
         </div>

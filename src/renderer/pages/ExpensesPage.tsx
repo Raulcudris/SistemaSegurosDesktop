@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import type { Catalogos, Egreso, ExpensePaged } from '../../shared/types';
+import { isValidISODate, isValidMoney } from '../../shared/validation';
 import { Icon } from '../components/Icon';
 import { ReasonDialog } from '../components/ReasonDialog';
 import { SearchSelect, type SelectOption } from '../components/SearchSelect';
@@ -52,6 +53,7 @@ export function ExpensesPage() {
   }, [debounced, conceptoId, desde, hasta]);
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [saving, setSaving] = useState(false);
   const [cancelId, setCancelId] = useState<number | null>(null);
   const [cancelling, setCancelling] = useState(false);
@@ -67,6 +69,7 @@ export function ExpensesPage() {
   });
 
   const openNew = () => {
+    setErrors({});
     setForm({
       operacionId: null,
       operacionLabel: '',
@@ -90,14 +93,29 @@ export function ExpensesPage() {
   };
 
   const save = async () => {
+    const nextErrors: Record<string, string | undefined> = {};
     if (!form.conceptoId) {
-      toast.error('Selecciona un concepto');
-      return;
+      nextErrors.conceptoId = 'Selecciona el concepto del egreso.';
     }
-    if (!(Number(form.valor) > 0)) {
-      toast.error('El valor debe ser mayor que cero');
-      return;
+    if (!form.fecha) {
+      nextErrors.fecha = 'La fecha es obligatoria.';
+    } else if (!isValidISODate(form.fecha)) {
+      nextErrors.fecha = 'Selecciona una fecha válida.';
     }
+    if (!isValidMoney(form.valor)) {
+      nextErrors.valor = 'El valor debe ser mayor que cero.';
+    }
+    if (form.beneficiario.length > 200) {
+      nextErrors.beneficiario = 'El beneficiario no puede superar 200 caracteres.';
+    }
+    if (form.referencia.length > 120) {
+      nextErrors.referencia = 'La referencia no puede superar 120 caracteres.';
+    }
+    if (form.observacion.length > 2000) {
+      nextErrors.observacion = 'La observación no puede superar 2000 caracteres.';
+    }
+    setErrors(nextErrors);
+    if (Object.values(nextErrors).some(Boolean)) return;
 
     setSaving(true);
     try {
@@ -106,9 +124,9 @@ export function ExpensesPage() {
         conceptoId: form.conceptoId,
         fecha: form.fecha,
         valor: Number(form.valor),
-        beneficiario: form.beneficiario || null,
-        referencia: form.referencia || null,
-        observacion: form.observacion || null,
+        beneficiario: form.beneficiario.trim() || null,
+        referencia: form.referencia.trim() || null,
+        observacion: form.observacion.trim() || null,
       });
       toast.success('Egreso registrado');
       setModalOpen(false);
@@ -175,6 +193,7 @@ export function ExpensesPage() {
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Concepto, beneficiario, referencia, operación o placa…"
               className="pl-9"
+              maxLength={200}
             />
           </div>
           <Select value={conceptoId} onChange={(event) => setConceptoId(event.target.value)}>
@@ -185,8 +204,20 @@ export function ExpensesPage() {
               </option>
             ))}
           </Select>
-          <Input type="date" value={desde} onChange={(event) => setDesde(event.target.value)} title="Desde" />
-          <Input type="date" value={hasta} onChange={(event) => setHasta(event.target.value)} title="Hasta" />
+          <Input
+            type="date"
+            value={desde}
+            onChange={(event) => setDesde(event.target.value)}
+            title="Desde"
+            max={hasta || undefined}
+          />
+          <Input
+            type="date"
+            value={hasta}
+            onChange={(event) => setHasta(event.target.value)}
+            title="Hasta"
+            min={desde || undefined}
+          />
           <Button
             variant="secondary"
             icon="refresh"
@@ -298,10 +329,13 @@ export function ExpensesPage() {
         }
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Concepto" required>
+          <Field label="Concepto" required error={errors.conceptoId}>
             <Select
               value={form.conceptoId}
-              onChange={(event) => setForm((current) => ({ ...current, conceptoId: Number(event.target.value) }))}
+              onChange={(event) => {
+                setForm((current) => ({ ...current, conceptoId: Number(event.target.value) }));
+                setErrors((current) => ({ ...current, conceptoId: undefined }));
+              }}
             >
               {(catalogs?.conceptosEgreso ?? []).map((concept) => (
                 <option key={concept.id} value={concept.id}>
@@ -310,25 +344,37 @@ export function ExpensesPage() {
               ))}
             </Select>
           </Field>
-          <Field label="Valor" required>
+          <Field label="Valor" required error={errors.valor}>
             <Input
               type="number"
               min={1}
+              step="0.01"
+              inputMode="decimal"
               value={form.valor}
-              onChange={(event) => setForm((current) => ({ ...current, valor: event.target.value }))}
+              onChange={(event) => {
+                setForm((current) => ({ ...current, valor: event.target.value }));
+                setErrors((current) => ({ ...current, valor: undefined }));
+              }}
             />
           </Field>
-          <Field label="Fecha" required>
+          <Field label="Fecha" required error={errors.fecha}>
             <Input
               type="date"
               value={form.fecha}
-              onChange={(event) => setForm((current) => ({ ...current, fecha: event.target.value }))}
+              onChange={(event) => {
+                setForm((current) => ({ ...current, fecha: event.target.value }));
+                setErrors((current) => ({ ...current, fecha: undefined }));
+              }}
             />
           </Field>
-          <Field label="Beneficiario">
+          <Field label="Beneficiario" error={errors.beneficiario}>
             <Input
               value={form.beneficiario}
-              onChange={(event) => setForm((current) => ({ ...current, beneficiario: event.target.value }))}
+              onChange={(event) => {
+                setForm((current) => ({ ...current, beneficiario: event.target.value }));
+                setErrors((current) => ({ ...current, beneficiario: undefined }));
+              }}
+              maxLength={200}
             />
           </Field>
           <Field label="Operación asociada" className="sm:col-span-2">
@@ -342,16 +388,24 @@ export function ExpensesPage() {
               }
             />
           </Field>
-          <Field label="Referencia">
+          <Field label="Referencia" error={errors.referencia}>
             <Input
               value={form.referencia}
-              onChange={(event) => setForm((current) => ({ ...current, referencia: event.target.value }))}
+              onChange={(event) => {
+                setForm((current) => ({ ...current, referencia: event.target.value }));
+                setErrors((current) => ({ ...current, referencia: undefined }));
+              }}
+              maxLength={120}
             />
           </Field>
-          <Field label="Observación" className="sm:col-span-2">
+          <Field label="Observación" error={errors.observacion} className="sm:col-span-2">
             <Textarea
               value={form.observacion}
-              onChange={(event) => setForm((current) => ({ ...current, observacion: event.target.value }))}
+              onChange={(event) => {
+                setForm((current) => ({ ...current, observacion: event.target.value }));
+                setErrors((current) => ({ ...current, observacion: undefined }));
+              }}
+              maxLength={2000}
             />
           </Field>
         </div>

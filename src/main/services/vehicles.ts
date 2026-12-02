@@ -2,7 +2,7 @@ import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 
 import { getPool } from '../db/connection';
 import { AppError } from '../lib/errors';
-import { cleanText, requiredId, requiredText } from '../lib/validate';
+import { cleanText, limitedText, optionalVin, requiredId, requiredPlate } from '../lib/validate';
 import type { Paged, Vehiculo, VehicleInput } from '../../shared/types';
 
 const VEHICLE_SELECT = `
@@ -41,26 +41,22 @@ function mapVehicle(row: RowDataPacket): Vehiculo {
   };
 }
 
-function normalizePlate(value: unknown): string {
-  return requiredText(value, 'La placa', 15).replace(/\s+/g, '').toUpperCase();
-}
-
 function normalizeInput(input: VehicleInput) {
   const anio = input.anio === null || input.anio === undefined || String(input.anio).trim() === '' ? null : Number(input.anio);
   if (anio !== null && (!Number.isInteger(anio) || anio < 1950 || anio > 2100)) {
-    throw new AppError('El año del vehículo no es válido.');
+    throw new AppError('El año del vehículo debe estar entre 1950 y 2100.');
   }
 
   return {
-    placa: normalizePlate(input.placa),
-    marca: cleanText(input.marca, 80),
-    linea: cleanText(input.linea, 100),
-    modelo: cleanText(input.modelo, 20),
+    placa: requiredPlate(input.placa),
+    marca: limitedText(input.marca, 'La marca', 80),
+    linea: limitedText(input.linea, 'La línea', 100),
+    modelo: limitedText(input.modelo, 'El modelo', 20),
     anio,
-    vin: cleanText(input.vin, 50),
-    clase: cleanText(input.clase, 60),
-    servicio: cleanText(input.servicio, 60),
-    observaciones: cleanText(input.observaciones, 4000),
+    vin: optionalVin(input.vin),
+    clase: limitedText(input.clase, 'La clase', 60),
+    servicio: limitedText(input.servicio, 'El servicio', 60),
+    observaciones: limitedText(input.observaciones, 'Las observaciones', 4000),
   };
 }
 

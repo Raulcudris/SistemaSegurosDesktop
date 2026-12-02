@@ -468,7 +468,7 @@
   <table>
     <thead><tr><th style="width:30%">Indicador</th><th>Qué significa</th></tr></thead>
     <tbody>
-      <tr><td><b>Operaciones del mes</b></td><td>Cantidad de operaciones creadas en el mes seleccionado. La variación se compara con el mes anterior.</td></tr>
+      <tr><td><b>Operaciones del mes</b></td><td>Cantidad de operaciones con fecha dentro del mes seleccionado. La variación se compara con el mes anterior.</td></tr>
       <tr><td><b>Ingresos del mes</b></td><td>Suma de la liquidación (conceptos de cobro) de las operaciones del mes, sin contar las anuladas.</td></tr>
       <tr><td><b>Egresos del mes</b></td><td>Suma de los egresos registrados en el mes, sin contar los anulados.</td></tr>
       <tr><td><b>Utilidad del mes</b></td><td>Ingresos menos egresos. Si es negativa, se muestra en rojo.</td></tr>
@@ -637,7 +637,7 @@
   </ol>
   <div class="callout warning">
     <span class="title">Importante</span>
-    <p>Si reduce la liquidación por debajo de lo ya pagado, el sistema puede rechazar el cambio o dejar un saldo a favor. Revise los pagos antes de modificar una liquidación ya cobrada.</p>
+    <p>Si reduce la liquidación por debajo de lo ya pagado, el saldo se mostrará en cero, pero los pagos quedarán por encima de lo cobrado. Revise los pagos y la liquidación antes de modificarla.</p>
   </div>
 
   <h2>5.7 Registrar pagos</h2>
@@ -736,7 +736,7 @@
       <tr><td><b>Tipo de documento</b></td><td>Sin especificar, Cédula de ciudadanía, NIT, Cédula de extranjería, Pasaporte o Tarjeta de identidad.</td></tr>
       <tr><td><b>Documento</b></td><td>Número del documento, sin puntos ni guiones.</td></tr>
       <tr><td><b>Teléfono</b></td><td>Número de contacto. Se recomienda incluir el celular para los recordatorios.</td></tr>
-      <tr><td><b>Correo</b></td><td>Correo electrónico. El sistema valida el formato si se escribe.</td></tr>
+      <tr><td><b>Correo</b></td><td>Correo electrónico de contacto.</td></tr>
       <tr><td><b>Ciudad</b></td><td>Ciudad de residencia o de la empresa.</td></tr>
       <tr><td><b>Dirección</b></td><td>Dirección física.</td></tr>
       <tr><td><b>Observaciones</b></td><td>Notas internas del cliente.</td></tr>
@@ -836,7 +836,7 @@
       <tr><td><b>Vencen hoy</b></td><td>Solo las que vencen el día de hoy.</td></tr>
       <tr><td><b>Próximos 7 días</b></td><td>Las que vencen de aquí a siete días.</td></tr>
       <tr><td><b>Próximos 30 días</b></td><td>Las que vencen de aquí a treinta días.</td></tr>
-      <tr><td><b>Contactados</b></td><td>Alertas en las que ya se envió o registró un contacto.</td></tr>
+      <tr><td><b>Contactados</b></td><td>Alertas en las que se registró un contacto con el cliente.</td></tr>
       <tr><td><b>Renovados</b></td><td>Servicios marcados como renovados.</td></tr>
       <tr><td><b>Descartados</b></td><td>Alertas cerradas con un motivo, fuera de la gestión activa.</td></tr>
       <tr><td><b>Todos</b></td><td>Todas las alertas, sin importar el estado.</td></tr>
@@ -879,7 +879,7 @@
     <li>Puede editar el mensaje antes de enviarlo.</li>
     <li><b>Copiar mensaje</b> lo lleva al portapapeles; <b>Abrir WhatsApp</b> abre el navegador con el chat y el texto.</li>
     <li>El teléfono se normaliza: si tiene 10 dígitos se agrega el indicativo 57; si ya empieza por 57 y tiene 12, se conserva. Números con menos de 7 dígitos no se aceptan.</li>
-    <li>Al enviar o cerrar el recordatorio, la alerta puede quedar marcada como <b>Contactado</b> para que no se pierda el seguimiento.</li>
+    <li>Después de enviar el mensaje, use <b>Marcar contactado</b> para dejar registrado el seguimiento.</li>
   </ul>
 
   <h2>8.5 Renovar un servicio</h2>
@@ -1366,7 +1366,7 @@
   <table>
     <thead><tr><th style="width:28%">Momento</th><th>Acción</th></tr></thead>
     <tbody>
-      <tr><td><b>Diario</b></td><td>Respaldo automático o manual al cierre de la jornada, si el volumen de operación es alto.</td></tr>
+      <tr><td><b>Diario</b></td><td>Respaldo manual o programado con MySQL al cierre de la jornada, si el volumen de operación es alto.</td></tr>
       <tr><td><b>Semanal</b></td><td>Respaldo completo y copia en un disco externo o en una ubicación distinta del equipo.</td></tr>
       <tr><td><b>Antes de cambios masivos</b></td><td>Respaldo obligatorio antes de importar Excel o usar Mantenimiento.</td></tr>
       <tr><td><b>Mensual</b></td><td>Verifique que el respaldo se pueda restaurar en un equipo de prueba.</td></tr>

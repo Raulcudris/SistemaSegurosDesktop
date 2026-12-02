@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react';
 
 import type { Cliente, ClientInput, Paged } from '../../shared/types';
+import {
+  isTipoDocumento,
+  isValidDocument,
+  isValidEmail,
+  isValidPhone,
+  normalizeDocument,
+  normalizePhone,
+} from '../../shared/validation';
 import { Icon } from '../components/Icon';
 import {
   Button,
@@ -46,6 +54,7 @@ export function ClientsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Cliente | null>(null);
   const [form, setForm] = useState<ClientInput>(EMPTY_CLIENT);
+  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -55,6 +64,7 @@ export function ClientsPage() {
   const openNew = () => {
     setEditing(null);
     setForm(EMPTY_CLIENT);
+    setErrors({});
     setModalOpen(true);
   };
 
@@ -70,25 +80,70 @@ export function ClientsPage() {
       ciudad: client.ciudad,
       observaciones: client.observaciones,
     });
+    setErrors({});
     setModalOpen(true);
   };
 
   const update = (field: keyof ClientInput, value: string) => {
     setForm((current) => ({ ...current, [field]: value }));
+    setErrors((current) => ({ ...current, [field]: undefined }));
   };
 
   const save = async () => {
+    const nextErrors: Record<string, string | undefined> = {};
     if (!form.nombre.trim()) {
-      toast.error('El nombre es obligatorio');
-      return;
+      nextErrors.nombre = 'El nombre del cliente es obligatorio.';
+    } else if (form.nombre.trim().length < 2) {
+      nextErrors.nombre = 'El nombre debe tener al menos 2 caracteres.';
+    } else if (form.nombre.trim().length > 200) {
+      nextErrors.nombre = 'El nombre no puede superar 200 caracteres.';
     }
+    if (form.documento && !isValidDocument(form.documento)) {
+      nextErrors.documento = 'Usa entre 3 y 30 caracteres alfanuméricos, sin espacios.';
+    }
+    if (form.tipoDocumento && !isTipoDocumento(form.tipoDocumento)) {
+      nextErrors.tipoDocumento = 'Selecciona un tipo de documento válido.';
+    }
+    if (form.tipoDocumento && !form.documento?.trim()) {
+      nextErrors.documento = 'Escribe el número del documento seleccionado.';
+    }
+    if (form.correo && !isValidEmail(form.correo)) {
+      nextErrors.correo = 'Escribe un correo válido, por ejemplo nombre@dominio.com.';
+    }
+    if (form.telefono && !isValidPhone(form.telefono)) {
+      nextErrors.telefono = 'Escribe un teléfono de 7 a 15 dígitos.';
+    }
+    if ((form.ciudad ?? '').length > 100) {
+      nextErrors.ciudad = 'La ciudad no puede superar 100 caracteres.';
+    }
+    if ((form.direccion ?? '').length > 255) {
+      nextErrors.direccion = 'La dirección no puede superar 255 caracteres.';
+    }
+    if ((form.observaciones ?? '').length > 4000) {
+      nextErrors.observaciones = 'Las observaciones no pueden superar 4000 caracteres.';
+    }
+    setErrors(nextErrors);
+    if (Object.values(nextErrors).some(Boolean)) return;
+
+    const input: ClientInput = {
+      ...form,
+      nombre: form.nombre.trim(),
+      documento: form.documento ? normalizeDocument(form.documento) : null,
+      tipoDocumento: form.tipoDocumento || null,
+      correo: form.correo?.trim() || null,
+      telefono: form.telefono ? normalizePhone(form.telefono) : null,
+      direccion: form.direccion?.trim() || null,
+      ciudad: form.ciudad?.trim() || null,
+      observaciones: form.observaciones?.trim() || null,
+    };
+
     setSaving(true);
     try {
       if (editing) {
-        await api.clients.update(editing.id, form);
+        await api.clients.update(editing.id, input);
         toast.success('Cliente actualizado');
       } else {
-        await api.clients.create(form);
+        await api.clients.create(input);
         toast.success('Cliente creado');
       }
       setModalOpen(false);
@@ -221,10 +276,20 @@ export function ClientsPage() {
         }
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Nombre" required className="sm:col-span-2">
-            <Input value={form.nombre} onChange={(event) => update('nombre', event.target.value)} autoFocus />
+          <Field
+            label="Nombre"
+            required
+            error={errors.nombre}
+            className="sm:col-span-2"
+          >
+            <Input
+              value={form.nombre}
+              onChange={(event) => update('nombre', event.target.value)}
+              autoFocus
+              maxLength={200}
+            />
           </Field>
-          <Field label="Tipo de documento">
+          <Field label="Tipo de documento" error={errors.tipoDocumento}>
             <Select
               value={form.tipoDocumento ?? ''}
               onChange={(event) => update('tipoDocumento', event.target.value)}
@@ -237,25 +302,50 @@ export function ClientsPage() {
               <option value="TI">Tarjeta de identidad</option>
             </Select>
           </Field>
-          <Field label="Documento">
-            <Input value={form.documento ?? ''} onChange={(event) => update('documento', event.target.value)} />
+          <Field label="Documento" error={errors.documento} hint="Entre 3 y 30 caracteres, sin espacios.">
+            <Input
+              value={form.documento ?? ''}
+              onChange={(event) => update('documento', event.target.value)}
+              maxLength={30}
+              inputMode="text"
+            />
           </Field>
-          <Field label="Teléfono">
-            <Input value={form.telefono ?? ''} onChange={(event) => update('telefono', event.target.value)} />
+          <Field label="Teléfono" error={errors.telefono} hint="Entre 7 y 15 dígitos.">
+            <Input
+              value={form.telefono ?? ''}
+              onChange={(event) => update('telefono', event.target.value)}
+              maxLength={30}
+              inputMode="tel"
+            />
           </Field>
-          <Field label="Correo">
-            <Input type="email" value={form.correo ?? ''} onChange={(event) => update('correo', event.target.value)} />
+          <Field label="Correo" error={errors.correo}>
+            <Input
+              type="email"
+              value={form.correo ?? ''}
+              onChange={(event) => update('correo', event.target.value)}
+              maxLength={150}
+              autoComplete="email"
+            />
           </Field>
-          <Field label="Ciudad">
-            <Input value={form.ciudad ?? ''} onChange={(event) => update('ciudad', event.target.value)} />
+          <Field label="Ciudad" error={errors.ciudad}>
+            <Input
+              value={form.ciudad ?? ''}
+              onChange={(event) => update('ciudad', event.target.value)}
+              maxLength={100}
+            />
           </Field>
-          <Field label="Dirección">
-            <Input value={form.direccion ?? ''} onChange={(event) => update('direccion', event.target.value)} />
+          <Field label="Dirección" error={errors.direccion}>
+            <Input
+              value={form.direccion ?? ''}
+              onChange={(event) => update('direccion', event.target.value)}
+              maxLength={255}
+            />
           </Field>
-          <Field label="Observaciones" className="sm:col-span-2">
+          <Field label="Observaciones" error={errors.observaciones} className="sm:col-span-2">
             <Textarea
               value={form.observaciones ?? ''}
               onChange={(event) => update('observaciones', event.target.value)}
+              maxLength={4000}
             />
           </Field>
         </div>

@@ -2,7 +2,16 @@ import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql
 
 import { getPool } from '../db/connection';
 import { AppError } from '../lib/errors';
-import { cleanText, isoDate, oneOf, optionalId, requiredId, requiredText } from '../lib/validate';
+import {
+  cleanText,
+  isoDate,
+  limitedText,
+  oneOf,
+  optionalId,
+  optionalPhone,
+  requiredId,
+  requiredText,
+} from '../lib/validate';
 import type {
   AlertasResumen,
   DashboardVencimientos,
@@ -101,11 +110,11 @@ function normalizeInput(input: VencimientoInput) {
     clienteId: requiredId(input.clienteId, 'El cliente'),
     vehiculoId: optionalId(input.vehiculoId, 'El vehículo'),
     tipoServicio: requiredText(input.tipoServicio, 'El servicio', 60),
-    descripcion: cleanText(input.descripcion, 200),
+    descripcion: limitedText(input.descripcion, 'El detalle', 200),
     fechaVencimiento: isoDate(input.fechaVencimiento, 'La fecha de vencimiento'),
     diasAviso: dias,
-    telefono: cleanText(input.telefono, 30),
-    notas: cleanText(input.notas, 4000),
+    telefono: optionalPhone(input.telefono, 'El teléfono de contacto'),
+    notas: limitedText(input.notas, 'Las notas', 4000),
   };
 }
 
@@ -376,7 +385,7 @@ export async function renewVencimiento(
 ): Promise<RenovarVencimientoResult> {
   const vencimientoId = requiredId(id, 'El vencimiento');
   const proximaFecha = input.proximaFecha ? isoDate(input.proximaFecha, 'La próxima fecha de vencimiento') : null;
-  const notas = cleanText(input.notas, 4000);
+  const notas = limitedText(input.notas, 'Las notas', 4000);
 
   const connection = await getPool().getConnection();
 

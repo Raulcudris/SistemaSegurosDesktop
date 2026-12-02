@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import type { DbConfig } from '../../shared/types';
+import { MAX_PASSWORD } from '../../shared/validation';
 import { Icon } from '../components/Icon';
 import { PasswordInput, passwordChecks } from '../components/PasswordInput';
 import {
@@ -32,6 +33,7 @@ export function SettingsPage() {
   const { user, refresh: refreshAuth, updateProfile } = useAuth();
 
   const [form, setForm] = useState<DbConfig>(DEFAULTS);
+  const [dbErrors, setDbErrors] = useState<Record<string, string | undefined>>({});
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const [test, setTest] = useState<{ ok: boolean; version: string | null; error: string | null } | null>(null);
@@ -62,10 +64,29 @@ export function SettingsPage() {
 
   const update = (field: keyof DbConfig, value: string | number) => {
     setForm((current) => ({ ...current, [field]: value }));
+    setDbErrors((current) => ({ ...current, [field]: undefined }));
     setTest(null);
   };
 
+  const validateDb = (): boolean => {
+    const nextErrors: Record<string, string | undefined> = {};
+    const port = Number(form.port);
+    if (!form.host.trim()) nextErrors.host = 'El servidor es obligatorio.';
+    else if (form.host.trim().length > 255) nextErrors.host = 'El servidor no puede superar 255 caracteres.';
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      nextErrors.port = 'El puerto debe ser un número entero entre 1 y 65535.';
+    }
+    if (!form.user.trim()) nextErrors.user = 'El usuario es obligatorio.';
+    else if (form.user.trim().length > 100) nextErrors.user = 'El usuario no puede superar 100 caracteres.';
+    if (!form.database.trim()) nextErrors.database = 'La base de datos es obligatoria.';
+    else if (form.database.trim().length > 100) nextErrors.database = 'La base de datos no puede superar 100 caracteres.';
+    if (form.password.length > 200) nextErrors.password = 'La contraseña no puede superar 200 caracteres.';
+    setDbErrors(nextErrors);
+    return !Object.values(nextErrors).some(Boolean);
+  };
+
   const testConnection = async () => {
+    if (!validateDb()) return;
     setTesting(true);
     setTest(null);
     try {
@@ -81,10 +102,7 @@ export function SettingsPage() {
   };
 
   const save = async () => {
-    if (!form.host.trim() || !form.user.trim() || !form.database.trim()) {
-      toast.error('Completa host, usuario y base de datos');
-      return;
-    }
+    if (!validateDb()) return;
 
     setSaving(true);
     try {
@@ -111,6 +129,7 @@ export function SettingsPage() {
 
   const restoreDefaults = () => {
     setForm(DEFAULTS);
+    setDbErrors({});
     setTest(null);
     toast.info('Valores por defecto cargados', 'Pulsa «Probar conexión» o «Guardar» para aplicarlos.');
   };
@@ -124,6 +143,8 @@ export function SettingsPage() {
     const nextErrors: Record<string, string | undefined> = {};
     if (profileForm.nombre.trim().length < 2) {
       nextErrors.nombre = 'Escribe tu nombre completo (mínimo 2 caracteres).';
+    } else if (profileForm.nombre.trim().length > 200) {
+      nextErrors.nombre = 'El nombre no puede superar 200 caracteres.';
     }
     if (!/^[a-z0-9][a-z0-9._-]{2,59}$/.test(profileForm.usuario.trim().toLowerCase())) {
       nextErrors.usuario = 'Entre 3 y 60 caracteres: letras sin tildes, números, punto, guion o guion bajo.';
@@ -160,9 +181,13 @@ export function SettingsPage() {
 
     if (!passwordForm.actual) {
       nextErrors.actual = 'Escribe tu contraseña actual.';
+    } else if (passwordForm.actual.length > MAX_PASSWORD) {
+      nextErrors.actual = `La contraseña actual no puede superar ${MAX_PASSWORD} caracteres.`;
     }
     if (!checks.length || !checks.letter || !checks.number) {
       nextErrors.nueva = 'Usa al menos 8 caracteres, una letra y un número.';
+    } else if (passwordForm.nueva.length > MAX_PASSWORD) {
+      nextErrors.nueva = `La contraseña no puede superar ${MAX_PASSWORD} caracteres.`;
     }
     if (passwordForm.nueva !== passwordForm.confirmar) {
       nextErrors.confirmar = 'Las contraseñas nuevas no coinciden.';
@@ -214,35 +239,53 @@ export function SettingsPage() {
             }
           />
           <div className="grid gap-4 p-5 sm:grid-cols-2">
-            <Field label="Host" required>
-              <Input value={form.host} onChange={(event) => update('host', event.target.value)} placeholder="localhost" />
+            <Field label="Host" required error={dbErrors.host}>
+              <Input
+                value={form.host}
+                onChange={(event) => update('host', event.target.value)}
+                placeholder="localhost"
+                maxLength={255}
+              />
             </Field>
-            <Field label="Puerto" required>
+            <Field label="Puerto" required error={dbErrors.port}>
               <Input
                 type="number"
                 min={1}
                 max={65535}
+                step={1}
+                inputMode="numeric"
                 value={form.port}
-                onChange={(event) => update('port', Number(event.target.value) || 3306)}
+                onChange={(event) => update('port', Number(event.target.value))}
               />
             </Field>
-            <Field label="Usuario" required>
-              <Input value={form.user} onChange={(event) => update('user', event.target.value)} placeholder="root" />
+            <Field label="Usuario" required error={dbErrors.user}>
+              <Input
+                value={form.user}
+                onChange={(event) => update('user', event.target.value)}
+                placeholder="root"
+                maxLength={100}
+              />
             </Field>
-            <Field label="Contraseña" hint="Debes escribirla para guardar la configuración.">
+            <Field
+              label="Contraseña"
+              error={dbErrors.password}
+              hint="Escríbela solo si necesitas cambiarla o si la conexión la requiere."
+            >
               <Input
                 type="password"
                 value={form.password}
                 onChange={(event) => update('password', event.target.value)}
                 placeholder="root"
                 autoComplete="off"
+                maxLength={200}
               />
             </Field>
-            <Field label="Base de datos" required className="sm:col-span-2">
+            <Field label="Base de datos" required error={dbErrors.database} className="sm:col-span-2">
               <Input
                 value={form.database}
                 onChange={(event) => update('database', event.target.value)}
                 placeholder="sistema_oficina"
+                maxLength={100}
               />
             </Field>
           </div>
@@ -324,6 +367,7 @@ export function SettingsPage() {
                 onChange={(event) => updateProfileField('nombre', event.target.value)}
                 placeholder="Tu nombre completo"
                 autoComplete="name"
+                maxLength={200}
               />
             </Field>
             <Field
@@ -340,6 +384,7 @@ export function SettingsPage() {
                 autoComplete="username"
                 autoCapitalize="none"
                 spellCheck={false}
+                maxLength={60}
               />
             </Field>
           </div>
@@ -374,6 +419,7 @@ export function SettingsPage() {
                 onChange={(value) => updatePassword('actual', value)}
                 placeholder="Tu contraseña actual"
                 autoComplete="current-password"
+                maxLength={MAX_PASSWORD}
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -389,6 +435,7 @@ export function SettingsPage() {
                   placeholder="Nueva contraseña"
                   autoComplete="new-password"
                   showStrength
+                  maxLength={MAX_PASSWORD}
                 />
               </Field>
               <Field label="Confirmar nueva contraseña" required error={passwordErrors.confirmar}>
@@ -397,6 +444,7 @@ export function SettingsPage() {
                   onChange={(value) => updatePassword('confirmar', value)}
                   placeholder="Repite la nueva contraseña"
                   autoComplete="new-password"
+                  maxLength={MAX_PASSWORD}
                 />
               </Field>
             </div>

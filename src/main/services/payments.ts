@@ -1,7 +1,7 @@
 import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 
 import { getPool } from '../db/connection';
-import { cleanText, dateTime, positiveNumber, requiredId } from '../lib/validate';
+import { cleanText, dateTime, limitedText, positiveNumber, requiredId } from '../lib/validate';
 import type { Paged, Pago, PaymentInput } from '../../shared/types';
 
 const PAYMENT_SELECT = `
@@ -61,8 +61,8 @@ export async function createPayment(input: PaymentInput): Promise<Pago[]> {
   const medioPagoId = requiredId(input.medioPagoId, 'El medio de pago');
   const fecha = dateTime(input.fecha, 'La fecha del pago');
   const valor = positiveNumber(input.valor, 'El valor del pago');
-  const referencia = cleanText(input.referencia, 120);
-  const observacion = cleanText(input.observacion, 2000);
+  const referencia = limitedText(input.referencia, 'La referencia', 120);
+  const observacion = limitedText(input.observacion, 'La observación', 2000);
 
   const connection = await getPool().getConnection();
 

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, Menu, shell } from 'electron';
+import { app, BrowserWindow, dialog, Menu, nativeImage, shell } from 'electron';
 import path from 'node:path';
 
 import { closePool, getDbStatus, initDatabase } from './db/connection';
@@ -15,8 +15,6 @@ import { getSummary } from './services/reports';
 
 let mainWindow: BrowserWindow | null = null;
 
-app.setAppUserModelId('com.sistemaseguro.desktop');
-
 process.on('uncaughtException', (error) => {
   console.error('[main] Excepción no controlada:', error);
   if (process.env.SMOKE_TEST !== '1' && !process.env.SMOKE_IMPORT) {
@@ -26,6 +24,10 @@ process.on('uncaughtException', (error) => {
 
 function createWindow(): void {
   const preload = path.join(__dirname, '../preload/preload.js');
+  const iconPath = app.isPackaged
+    ? path.join(process.resourcesPath, 'icon.png')
+    : path.join(__dirname, '../../build/icon.png');
+  const windowIcon = nativeImage.createFromPath(iconPath);
 
   mainWindow = new BrowserWindow({
     width: 1440,
@@ -34,6 +36,7 @@ function createWindow(): void {
     minHeight: 720,
     show: false,
     title: 'DESCAR · Sistema Seguro',
+    icon: windowIcon.isEmpty() ? undefined : windowIcon,
     backgroundColor: '#0b1220',
     autoHideMenuBar: true,
     webPreferences: {
@@ -44,6 +47,10 @@ function createWindow(): void {
       spellcheck: false,
     },
   });
+
+  // Identificador propio para que Windows no reutilice el icono de Electron
+  // de instalaciones anteriores. Debe fijarse antes de mostrar la ventana.
+  app.setAppUserModelId('com.descar.sistema-seguro');
 
   mainWindow.once('ready-to-show', () => mainWindow?.show());
 

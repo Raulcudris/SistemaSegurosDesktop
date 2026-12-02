@@ -2,7 +2,16 @@ import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 
 import { getPool } from '../db/connection';
 import { AppError } from '../lib/errors';
-import { cleanText, requiredId, requiredText } from '../lib/validate';
+import {
+  cleanText,
+  limitedText,
+  optionalDocument,
+  optionalEmail,
+  optionalPhone,
+  optionalTipoDocumento,
+  requiredId,
+  requiredText,
+} from '../lib/validate';
 import type { Cliente, ClientInput, Paged } from '../../shared/types';
 
 const CLIENT_SELECT = `
@@ -42,15 +51,20 @@ function mapClient(row: RowDataPacket): Cliente {
 }
 
 function normalizeInput(input: ClientInput) {
+  const nombre = requiredText(input.nombre, 'El nombre del cliente', 200);
+  if (nombre.length < 2) {
+    throw new AppError('El nombre del cliente debe tener al menos 2 caracteres.');
+  }
+
   return {
-    nombre: requiredText(input.nombre, 'El nombre del cliente', 200),
-    documento: cleanText(input.documento, 30),
-    tipoDocumento: cleanText(input.tipoDocumento, 20),
-    correo: cleanText(input.correo, 150),
-    telefono: cleanText(input.telefono, 30),
-    direccion: cleanText(input.direccion, 255),
-    ciudad: cleanText(input.ciudad, 100),
-    observaciones: cleanText(input.observaciones, 4000),
+    nombre,
+    documento: optionalDocument(input.documento, 'El documento del cliente'),
+    tipoDocumento: optionalTipoDocumento(input.tipoDocumento),
+    correo: optionalEmail(input.correo, 'El correo del cliente'),
+    telefono: optionalPhone(input.telefono, 'El teléfono del cliente'),
+    direccion: limitedText(input.direccion, 'La dirección', 255),
+    ciudad: limitedText(input.ciudad, 'La ciudad', 100),
+    observaciones: limitedText(input.observaciones, 'Las observaciones', 4000),
   };
 }
 

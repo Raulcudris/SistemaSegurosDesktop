@@ -96,8 +96,20 @@ export function OperationsPage() {
             <option value="BORRADOR">Borrador</option>
           </Select>
 
-          <Input type="date" value={desde} onChange={(event) => setDesde(event.target.value)} title="Desde" />
-          <Input type="date" value={hasta} onChange={(event) => setHasta(event.target.value)} title="Hasta" />
+          <Input
+            type="date"
+            value={desde}
+            onChange={(event) => setDesde(event.target.value)}
+            title="Desde"
+            max={hasta || undefined}
+          />
+          <Input
+            type="date"
+            value={hasta}
+            onChange={(event) => setHasta(event.target.value)}
+            title="Hasta"
+            min={desde || undefined}
+          />
 
           <Button variant="secondary" icon="refresh" onClick={clearFilters} disabled={!hasFilters}>
             Limpiar

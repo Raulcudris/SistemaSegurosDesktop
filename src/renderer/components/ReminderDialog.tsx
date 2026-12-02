@@ -133,7 +133,12 @@ export function ReminderDialog({
         ) : null}
 
         <Field label="Mensaje" hint="Puedes ajustarlo antes de enviarlo.">
-          <Textarea value={message} onChange={(event) => setMessage(event.target.value)} className="min-h-[150px]" />
+          <Textarea
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            className="min-h-[150px]"
+            maxLength={1000}
+          />
         </Field>
 
         <div className="flex flex-wrap gap-2">

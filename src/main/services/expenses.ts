@@ -2,7 +2,7 @@ import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 
 import { getPool } from '../db/connection';
 import { AppError } from '../lib/errors';
-import { cleanText, dateTime, optionalId, positiveNumber, requiredId } from '../lib/validate';
+import { cleanText, dateTime, limitedText, optionalId, positiveNumber, requiredId } from '../lib/validate';
 import type { Egreso, ExpenseInput, ExpenseListParams, ExpensePaged } from '../../shared/types';
 
 const EXPENSE_SELECT = `
@@ -107,9 +107,9 @@ export async function createExpense(input: ExpenseInput): Promise<void> {
   const conceptoId = requiredId(input.conceptoId, 'El concepto');
   const fecha = dateTime(input.fecha, 'La fecha del egreso');
   const valor = positiveNumber(input.valor, 'El valor del egreso');
-  const beneficiario = cleanText(input.beneficiario, 200);
-  const referencia = cleanText(input.referencia, 120);
-  const observacion = cleanText(input.observacion, 2000);
+  const beneficiario = limitedText(input.beneficiario, 'El beneficiario', 200);
+  const referencia = limitedText(input.referencia, 'La referencia', 120);
+  const observacion = limitedText(input.observacion, 'La observación', 2000);
 
   const pool = getPool();
   const [conceptRows] = await pool.query<RowDataPacket[]>(

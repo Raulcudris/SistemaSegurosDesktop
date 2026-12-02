@@ -169,6 +169,7 @@ export function ReportsPage() {
                   setDesde(event.target.value);
                   setPreset('personalizado');
                 }}
+                max={hasta || undefined}
                 className="w-[150px]"
               />
             </div>
@@ -181,6 +182,7 @@ export function ReportsPage() {
                   setHasta(event.target.value);
                   setPreset('personalizado');
                 }}
+                min={desde || undefined}
                 className="w-[150px]"
               />
             </div>
