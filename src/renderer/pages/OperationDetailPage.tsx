@@ -872,6 +872,9 @@ function PaymentRow({ payment, onCancel }: { payment: Pago; onCancel: () => void
         </p>
         {payment.referencia ? <p className="truncate text-[11px] text-slate-400">Ref. {payment.referencia}</p> : null}
         {payment.observacion ? <p className="truncate text-[11px] text-slate-400">{payment.observacion}</p> : null}
+        {payment.anulado && payment.motivoAnulacion ? (
+          <p className="truncate text-[11px] text-rose-500">Motivo: {payment.motivoAnulacion}</p>
+        ) : null}
       </div>
       {!payment.anulado ? (
         <button

@@ -1,8 +1,16 @@
-import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
+import type { RowDataPacket } from 'mysql2/promise';
 
 import { getPool } from '../db/connection';
-import { cleanText, dateTime, limitedText, positiveNumber, requiredId } from '../lib/validate';
-import type { Paged, Pago, PaymentInput } from '../../shared/types';
+import { cleanText, dateTime, isoDate, limitedText, positiveNumber, requiredId } from '../lib/validate';
+import type { Pago, PaymentInput, PaymentListParams, PaymentPaged } from '../../shared/types';
+
+const PAYMENT_JOINS = `
+  FROM pagos p
+  JOIN operaciones o ON o.id = p.operacion_id
+  LEFT JOIN clientes c ON c.id = o.cliente_id
+  LEFT JOIN vehiculos v ON v.id = o.vehiculo_id
+  JOIN medios_pago mp ON mp.id = p.medio_pago_id
+`;
 
 const PAYMENT_SELECT = `
   SELECT
@@ -10,17 +18,17 @@ const PAYMENT_SELECT = `
     p.operacion_id,
     o.numero AS operacion_numero,
     c.nombre AS cliente_nombre,
+    v.placa,
     DATE_FORMAT(p.fecha, '%Y-%m-%d %H:%i') AS fecha,
     p.medio_pago_id,
     mp.nombre AS medio,
     p.valor,
     p.referencia,
     p.observacion,
-    p.anulado
-  FROM pagos p
-  JOIN operaciones o ON o.id = p.operacion_id
-  LEFT JOIN clientes c ON c.id = o.cliente_id
-  JOIN medios_pago mp ON mp.id = p.medio_pago_id
+    p.anulado,
+    p.motivo_anulacion,
+    DATE_FORMAT(p.fecha_anulacion, '%Y-%m-%d %H:%i') AS fecha_anulacion
+  ${PAYMENT_JOINS}
 `;
 
 function mapPayment(row: RowDataPacket): Pago {
@@ -29,6 +37,7 @@ function mapPayment(row: RowDataPacket): Pago {
     operacionId: Number(row.operacion_id),
     operacionNumero: String(row.operacion_numero),
     clienteNombre: row.cliente_nombre ?? null,
+    placa: row.placa ?? null,
     fecha: String(row.fecha),
     medioPagoId: Number(row.medio_pago_id),
     medioPago: String(row.medio),
@@ -36,6 +45,8 @@ function mapPayment(row: RowDataPacket): Pago {
     referencia: row.referencia ?? null,
     observacion: row.observacion ?? null,
     anulado: Boolean(row.anulado),
+    fechaAnulacion: row.fecha_anulacion ? String(row.fecha_anulacion) : null,
+    motivoAnulacion: row.motivo_anulacion ?? null,
   };
 }
 
@@ -46,6 +57,66 @@ export async function listPayments(operacionId: number): Promise<Pago[]> {
     [id],
   );
   return rows.map(mapPayment);
+}
+
+export async function listPaymentHistory(params: PaymentListParams): Promise<PaymentPaged> {
+  const pool = getPool();
+  const page = Math.max(1, Math.trunc(Number(params.page) || 1));
+  const pageSize = Math.min(100, Math.max(5, Math.trunc(Number(params.pageSize) || 20)));
+  const search = cleanText(params.search, 100);
+  const desde = params.desde ? isoDate(params.desde, 'La fecha inicial') : null;
+  const hasta = params.hasta ? isoDate(params.hasta, 'La fecha final') : null;
+
+  const conditions: string[] = [];
+  const values: unknown[] = [];
+
+  if (search) {
+    conditions.push(
+      '(o.numero LIKE ? OR c.nombre LIKE ? OR v.placa LIKE ? OR p.referencia LIKE ? OR p.observacion LIKE ? OR mp.nombre LIKE ?)',
+    );
+    const like = `%${search}%`;
+    values.push(like, like, like, like, like, like);
+  }
+
+  if (desde) {
+    conditions.push('p.fecha >= ?');
+    values.push(`${desde} 00:00:00`);
+  }
+
+  if (hasta) {
+    conditions.push('p.fecha <= ?');
+    values.push(`${hasta} 23:59:59`);
+  }
+
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+
+  const [countRows] = await pool.query<RowDataPacket[]>(
+    `SELECT COUNT(*) AS total ${PAYMENT_JOINS} ${where}`,
+    values,
+  );
+
+  const [summaryRows] = await pool.query<RowDataPacket[]>(
+    `SELECT
+       COALESCE(SUM(CASE WHEN p.anulado = 0 THEN p.valor ELSE 0 END), 0) AS total_valor,
+       COALESCE(SUM(CASE WHEN p.anulado = 1 THEN 1 ELSE 0 END), 0) AS total_anulados
+     ${PAYMENT_JOINS} ${where}`,
+    values,
+  );
+
+  const offset = (page - 1) * pageSize;
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `${PAYMENT_SELECT} ${where} ORDER BY p.fecha DESC, p.id DESC LIMIT ${pageSize} OFFSET ${offset}`,
+    values,
+  );
+
+  return {
+    items: rows.map(mapPayment),
+    total: Number(countRows[0]?.total ?? 0),
+    page,
+    pageSize,
+    totalValor: Number(summaryRows[0]?.total_valor ?? 0),
+    totalAnulados: Number(summaryRows[0]?.total_anulados ?? 0),
+  };
 }
 
 export async function recentPayments(limit = 8): Promise<Pago[]> {
@@ -134,13 +205,35 @@ export async function cancelPayment(id: number, motivo: string): Promise<void> {
   const reason = cleanText(motivo, 500);
   if (!reason || reason.length < 3) throw new Error('Escribe el motivo de la anulación.');
 
-  const [result] = await getPool().execute<ResultSetHeader>(
-    `UPDATE pagos SET anulado = 1, fecha_anulacion = NOW(), motivo_anulacion = ?
-      WHERE id = ? AND anulado = 0`,
-    [reason, paymentId],
-  );
+  const connection = await getPool().getConnection();
 
-  if (!result.affectedRows) throw new Error('El pago no existe o ya fue anulado.');
+  try {
+    await connection.beginTransaction();
+
+    const [rows] = await connection.query<RowDataPacket[]>(
+      'SELECT id, operacion_id, anulado FROM pagos WHERE id = ? FOR UPDATE',
+      [paymentId],
+    );
+    const payment = rows[0];
+    if (!payment) throw new Error('El pago no existe.');
+    if (payment.anulado) throw new Error('El pago ya fue anulado.');
+
+    await connection.query(
+      `UPDATE pagos SET anulado = 1, fecha_anulacion = NOW(), motivo_anulacion = ?
+        WHERE id = ?`,
+      [reason, paymentId],
+    );
+
+    await connection.query(
+      'UPDATE operaciones SET cobro_conciliado = 0 WHERE id = ? AND cobro_conciliado = 1',
+      [payment.operacion_id],
+    );
+
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
 }
-
-export type { Paged };

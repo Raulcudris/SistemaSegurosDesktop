@@ -15,6 +15,7 @@ import type {
   OperationInput,
   OperationListParams,
   PaymentInput,
+  PaymentListParams,
   RenovarVencimientoInput,
   ReportParams,
   ResetUserPasswordInput,
@@ -63,7 +64,13 @@ import {
   saveCharges,
   updateOperation,
 } from './services/operations';
-import { cancelPayment, createPayment, listPayments, recentPayments } from './services/payments';
+import {
+  cancelPayment,
+  createPayment,
+  listPaymentHistory,
+  listPayments,
+  recentPayments,
+} from './services/payments';
 import { getByClient, getByConcept, getMonthlySeries, getSummary } from './services/reports';
 import { createVehicle, listVehicles, updateVehicle } from './services/vehicles';
 import { createUser, listUsers, resetUserPassword, updateUser } from './services/users';
@@ -192,6 +199,7 @@ export function registerIpc(): void {
 
   /* Pagos */
   handle('payments:list', async (operacionId: number) => listPayments(operacionId));
+  handle('payments:history', async (params: PaymentListParams) => listPaymentHistory(params));
   handle('payments:create', async (input: PaymentInput) => createPayment(input));
   handle('payments:cancel', async (id: number, motivo: string) => cancelPayment(id, motivo));
   handle('payments:recent', async (limit?: number) => recentPayments(limit));

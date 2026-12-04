@@ -107,7 +107,7 @@ for (let attempt = 0; attempt < 100; attempt += 1) {
 
 const footer = `
 <div style="width:100%; padding:0 14mm; font-family:'Segoe UI',Arial,sans-serif; font-size:7.5px; color:#64748b; display:flex; justify-content:space-between; align-items:center;">
-  <span>DESCAR · Manual de usuario · Sistema Seguro v1.0</span>
+  <span>DESCAR · Manual de usuario · Sistema Seguro v1.0.0 · Manual v1.2</span>
   <span>Página <span class="pageNumber"></span> de <span class="totalPages"></span></span>
 </div>`;
 

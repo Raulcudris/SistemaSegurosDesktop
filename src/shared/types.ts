@@ -100,6 +100,7 @@ export interface Pago {
   operacionId: number;
   operacionNumero: string;
   clienteNombre: string | null;
+  placa: string | null;
   fecha: string;
   medioPagoId: number;
   medioPago: string;
@@ -107,6 +108,8 @@ export interface Pago {
   referencia: string | null;
   observacion: string | null;
   anulado: boolean;
+  fechaAnulacion: string | null;
+  motivoAnulacion: string | null;
 }
 
 export interface Egreso {
@@ -522,6 +525,7 @@ export interface OperationListParams {
   estado?: EstadoOperacion | '';
   desde?: string | null;
   hasta?: string | null;
+  soloConSaldo?: boolean;
   page?: number;
   pageSize?: number;
 }
@@ -573,6 +577,19 @@ export interface PaymentInput {
   valor: number;
   referencia: string | null;
   observacion: string | null;
+}
+
+export interface PaymentListParams {
+  search?: string;
+  desde?: string | null;
+  hasta?: string | null;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface PaymentPaged extends Paged<Pago> {
+  totalValor: number;
+  totalAnulados: number;
 }
 
 export interface ExpenseInput {
@@ -659,6 +676,7 @@ export interface Api {
   };
   payments: {
     list(operacionId: number): Promise<Pago[]>;
+    history(params: PaymentListParams): Promise<PaymentPaged>;
     create(input: PaymentInput): Promise<Pago[]>;
     cancel(id: number, motivo: string): Promise<void>;
     recent(limit?: number): Promise<Pago[]>;

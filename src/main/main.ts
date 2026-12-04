@@ -11,6 +11,7 @@ import { getDashboard } from './services/dashboard';
 import { previewFile } from './services/importer';
 import { getMaintenanceStatus } from './services/maintenance';
 import { listOperations } from './services/operations';
+import { listPaymentHistory } from './services/payments';
 import { getSummary } from './services/reports';
 
 let mainWindow: BrowserWindow | null = null;
@@ -88,10 +89,22 @@ async function runSmokeTest(): Promise<void> {
     return;
   }
 
-  const [dashboard, catalogs, operations, maintenance, summary, alertas, acceso] = await Promise.all([
+  const [
+    dashboard,
+    catalogs,
+    operations,
+    pendingOperations,
+    paymentHistory,
+    maintenance,
+    summary,
+    alertas,
+    acceso,
+  ] = await Promise.all([
     getDashboard(),
     getCatalogs(),
     listOperations({ page: 1, pageSize: 5 }),
+    listOperations({ page: 1, pageSize: 5, soloConSaldo: true }),
+    listPaymentHistory({ page: 1, pageSize: 5 }),
     getMaintenanceStatus(),
     getSummary({ desde: '2025-01-01', hasta: '2025-12-31' }),
     getAlertasResumen(),
@@ -118,7 +131,17 @@ async function runSmokeTest(): Promise<void> {
           mediosPago: catalogs.mediosPago.length,
           organismos: catalogs.organismos.length,
         },
-        operaciones: { total: operations.total, muestra: operations.items.length },
+        operaciones: {
+          total: operations.total,
+          muestra: operations.items.length,
+          conSaldo: pendingOperations.total,
+        },
+        pagos: {
+          total: paymentHistory.total,
+          recaudado: paymentHistory.totalValor,
+          anulados: paymentHistory.totalAnulados,
+          muestra: paymentHistory.items.length,
+        },
         mantenimiento: {
           totalOperaciones: maintenance.totalOperaciones,
           duplicados: maintenance.duplicadosTotal,

@@ -1,6 +1,6 @@
 # Validación de formularios — Sistema Seguro
 
-Fecha: 2 de diciembre de 2026  
+Fecha: 3 de diciembre de 2026
 Alcance: formularios de captura y edición de la aplicación de escritorio.
 
 ## Objetivo
@@ -45,6 +45,8 @@ Las reglas comunes están en `src/shared/validation.ts`.
 | Operación | Fecha, recibo, trámites, comprador (nombre, documento y teléfono) y observaciones. |
 | Detalle de operación — conceptos | Valor no negativo y dentro del máximo permitido. |
 | Detalle de operación — pagos | Valor mayor que cero y no superior al saldo, medio de pago, fecha y hora, referencia y observación. |
+| Pagos y abonos (módulo) | Operación con saldo pendiente, valor mayor que cero y no superior al saldo, medio de pago, fecha y hora, referencia y observación. |
+| Anulación de pagos | Motivo obligatorio de mínimo 3 caracteres; la operación recupera el saldo y queda auditada. |
 | Detalle de operación — egresos | Concepto, valor, fecha, beneficiario, referencia y observación. |
 | Egresos | Concepto, valor, fecha, beneficiario, referencia y observación. |
 | Alertas / vencimientos | Cliente, servicio, fecha de vencimiento, anticipación, teléfono y notas. |
@@ -72,6 +74,7 @@ Las reglas comunes están en `src/shared/validation.ts`.
 
 - `npm run typecheck`: sin errores.
 - `npm run build`: compilación del proceso principal y de la interfaz correcta.
+- `npm run smoke`: conexión a MySQL correcta y consultas de historial de pagos y operaciones con saldo pendiente verificadas.
 - Pruebas directas de las reglas compartidas: correo, teléfono, documento, placa, VIN, año, fecha, fecha-hora y contraseña.
 
 ## Notas

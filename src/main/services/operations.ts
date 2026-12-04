@@ -137,6 +137,15 @@ export async function listOperations(params: OperationListParams): Promise<Paged
     values.push(params.hasta);
   }
 
+  if (params.soloConSaldo) {
+    conditions.push(`o.anulada = 0 AND o.estado <> 'ANULADO'`);
+    conditions.push(`(
+      SELECT COALESCE(SUM(oc.valor), 0) FROM operacion_cobros oc WHERE oc.operacion_id = o.id
+    ) > (
+      SELECT COALESCE(SUM(pg.valor), 0) FROM pagos pg WHERE pg.operacion_id = o.id AND pg.anulado = 0
+    )`);
+  }
+
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
   const [countRows] = await pool.query<RowDataPacket[]>(
@@ -178,8 +187,9 @@ export async function getOperation(id: number): Promise<OperacionDetalle> {
 
   const [pagosRows] = await pool.query<RowDataPacket[]>(
     `SELECT p.id, p.medio_pago_id, mp.nombre AS medio, p.valor, p.referencia,
-            p.observacion, p.anulado,
-            DATE_FORMAT(p.fecha, '%Y-%m-%d %H:%i') AS fecha
+            p.observacion, p.anulado, p.motivo_anulacion,
+            DATE_FORMAT(p.fecha, '%Y-%m-%d %H:%i') AS fecha,
+            DATE_FORMAT(p.fecha_anulacion, '%Y-%m-%d %H:%i') AS fecha_anulacion
        FROM pagos p
        JOIN medios_pago mp ON mp.id = p.medio_pago_id
       WHERE p.operacion_id = ?
@@ -227,6 +237,7 @@ export async function getOperation(id: number): Promise<OperacionDetalle> {
     operacionId: operationId,
     operacionNumero: base.numero,
     clienteNombre: base.clienteNombre,
+    placa: base.placa,
     fecha: String(item.fecha),
     medioPagoId: Number(item.medio_pago_id),
     medioPago: String(item.medio),
@@ -234,6 +245,8 @@ export async function getOperation(id: number): Promise<OperacionDetalle> {
     referencia: item.referencia ?? null,
     observacion: item.observacion ?? null,
     anulado: Boolean(item.anulado),
+    fechaAnulacion: item.fecha_anulacion ? String(item.fecha_anulacion) : null,
+    motivoAnulacion: item.motivo_anulacion ?? null,
   }));
 
   const egresos: Egreso[] = egresosRows.map((item) => ({

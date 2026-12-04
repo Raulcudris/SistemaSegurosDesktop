@@ -74,6 +74,7 @@ const api: Api = {
   },
   payments: {
     list: (operacionId) => invoke('payments:list', operacionId),
+    history: (params) => invoke('payments:history', params),
     create: (input) => invoke('payments:create', input),
     cancel: (id, motivo) => invoke('payments:cancel', id, motivo),
     recent: (limit) => invoke('payments:recent', limit),

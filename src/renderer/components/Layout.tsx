@@ -31,6 +31,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   {
     title: 'Finanzas',
     items: [
+      { to: '/pagos', label: 'Pagos', icon: 'money' },
       { to: '/egresos', label: 'Egresos', icon: 'expenses' },
       { to: '/reportes', label: 'Reportes', icon: 'reports' },
     ],
@@ -55,6 +56,7 @@ const TITLES: Array<{ match: RegExp; title: string; subtitle: string }> = [
   { match: /^\/clientes$/, title: 'Clientes', subtitle: 'Directorio de personas' },
   { match: /^\/vehiculos$/, title: 'Vehículos', subtitle: 'Vehículos registrados' },
   { match: /^\/alertas$/, title: 'Alertas', subtitle: 'Vencimientos y recordatorios' },
+  { match: /^\/pagos$/, title: 'Pagos', subtitle: 'Recaudo, abonos e historial' },
   { match: /^\/egresos$/, title: 'Egresos', subtitle: 'Gastos y pagos operativos' },
   { match: /^\/reportes$/, title: 'Reportes', subtitle: 'Ingresos, egresos y utilidad' },
   { match: /^\/importar$/, title: 'Importar Excel', subtitle: 'Carga controlada del histórico' },

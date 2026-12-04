@@ -1,6 +1,6 @@
 # Manual de usuario · Sistema Seguro (DESCAR)
 
-Documentación de usuario de la versión 1.0.0, en español.
+Documentación de usuario de la versión 1.0.0, en español. Manual versión 1.2.
 
 ## Archivos
 

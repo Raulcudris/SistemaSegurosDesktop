@@ -472,6 +472,7 @@ const payments: Pago[] = [
     operacionId: 1,
     operacionNumero: 'OP-2026-0048',
     clienteNombre: 'María Fernanda López',
+    placa: 'ABC123',
     fecha: '2026-11-25 10:32:00',
     medioPagoId: 2,
     medioPago: 'Transferencia',
@@ -479,12 +480,15 @@ const payments: Pago[] = [
     referencia: 'TRF-88521',
     observacion: 'Abono inicial',
     anulado: false,
+    fechaAnulacion: null,
+    motivoAnulacion: null,
   },
   {
     id: 2,
     operacionId: 1,
     operacionNumero: 'OP-2026-0048',
     clienteNombre: 'María Fernanda López',
+    placa: 'ABC123',
     fecha: '2026-11-26 08:45:00',
     medioPagoId: 3,
     medioPago: 'Nequi',
@@ -492,12 +496,15 @@ const payments: Pago[] = [
     referencia: 'NQ-10293',
     observacion: null,
     anulado: false,
+    fechaAnulacion: null,
+    motivoAnulacion: null,
   },
   {
     id: 3,
     operacionId: 2,
     operacionNumero: 'OP-2026-0047',
     clienteNombre: 'Distribuidora La Esperanza S.A.S.',
+    placa: 'JKL456',
     fecha: '2026-11-24 16:10:00',
     medioPagoId: 1,
     medioPago: 'Efectivo',
@@ -505,12 +512,15 @@ const payments: Pago[] = [
     referencia: null,
     observacion: 'Pago total',
     anulado: false,
+    fechaAnulacion: null,
+    motivoAnulacion: null,
   },
   {
     id: 4,
     operacionId: 4,
     operacionNumero: 'OP-2026-0045',
     clienteNombre: 'Transportes El Cesar Ltda.',
+    placa: 'PQR321',
     fecha: '2026-11-22 11:25:00',
     medioPagoId: 2,
     medioPago: 'Transferencia',
@@ -518,12 +528,15 @@ const payments: Pago[] = [
     referencia: 'TRF-88117',
     observacion: null,
     anulado: false,
+    fechaAnulacion: null,
+    motivoAnulacion: null,
   },
   {
     id: 5,
     operacionId: 5,
     operacionNumero: 'OP-2026-0044',
     clienteNombre: 'Jhon Jairo Pérez',
+    placa: 'MNO789',
     fecha: '2026-11-21 09:05:00',
     medioPagoId: 1,
     medioPago: 'Efectivo',
@@ -531,8 +544,29 @@ const payments: Pago[] = [
     referencia: null,
     observacion: null,
     anulado: false,
+    fechaAnulacion: null,
+    motivoAnulacion: null,
+  },
+  {
+    id: 6,
+    operacionId: 4,
+    operacionNumero: 'OP-2026-0045',
+    clienteNombre: 'Transportes El Cesar Ltda.',
+    placa: 'PQR321',
+    fecha: '2026-11-23 10:15:00',
+    medioPagoId: 1,
+    medioPago: 'Efectivo',
+    valor: 150000,
+    referencia: null,
+    observacion: 'Abono recibido en oficina',
+    anulado: true,
+    fechaAnulacion: '2026-11-23 11:05:00',
+    motivoAnulacion: 'Registro duplicado del mismo abono',
   },
 ];
+
+const sortPayments = (items: Pago[]): Pago[] =>
+  [...items].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
 
 const operationDetail: OperacionDetalle = {
   ...operations[0],
@@ -561,7 +595,7 @@ const operationDetail: OperacionDetalle = {
     { id: 2, conceptoId: 1, concepto: 'Departamental', valor: 420000, observacion: null },
     { id: 3, conceptoId: 6, concepto: 'Servicio', valor: 180000, observacion: 'Gestión integral' },
   ],
-  pagos: payments.filter((payment) => payment.operacionId === 1),
+  pagos: sortPayments(payments.filter((payment) => payment.operacionId === 1)),
   egresos: [
     {
       id: 1,
@@ -1186,10 +1220,45 @@ const mockApi: Api = {
     update: async () => undefined,
   },
   payments: {
-    list: async (operacionId) => payments.filter((item) => item.operacionId === operacionId),
+    list: async (operacionId) => sortPayments(payments.filter((item) => item.operacionId === operacionId)),
+    history: async (params) => {
+      const term = (params.search ?? '').trim().toLowerCase();
+      const filtered = payments.filter((payment) => {
+        const date = payment.fecha.slice(0, 10);
+        const matchesSearch =
+          !term ||
+          [
+            payment.operacionNumero,
+            payment.clienteNombre ?? '',
+            payment.placa ?? '',
+            payment.referencia ?? '',
+            payment.observacion ?? '',
+            payment.medioPago,
+          ].some((value) => value.toLowerCase().includes(term));
+        const matchesDesde = !params.desde || date >= params.desde;
+        const matchesHasta = !params.hasta || date <= params.hasta;
+        return matchesSearch && matchesDesde && matchesHasta;
+      });
+      const sorted = sortPayments(filtered);
+      const page = params.page ?? 1;
+      const pageSize = params.pageSize ?? 20;
+      const start = (page - 1) * pageSize;
+
+      return {
+        items: sorted.slice(start, start + pageSize),
+        total: sorted.length,
+        page,
+        pageSize,
+        totalValor: sorted
+          .filter((payment) => !payment.anulado)
+          .reduce((sum, payment) => sum + payment.valor, 0),
+        totalAnulados: sorted.filter((payment) => payment.anulado).length,
+      };
+    },
     create: async () => payments,
     cancel: async () => undefined,
-    recent: async (limit) => payments.slice(0, limit ?? 5),
+    recent: async (limit) =>
+      sortPayments(payments.filter((payment) => !payment.anulado)).slice(0, limit ?? 5),
   },
   expenses: {
     list: async () => expensePaged,

@@ -3,7 +3,8 @@
  * Uso: node manual/capture.mjs
  */
 import { spawn } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
@@ -11,6 +12,7 @@ const PORT = 9223;
 const BASE = 'http://localhost:5173/manual.html';
 const OUT_DIR = path.resolve('manual/img');
 const WIDTH = 1440;
+const PROFILE = await mkdtemp(path.join(os.tmpdir(), 'descar-manual-capture-'));
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -24,7 +26,7 @@ const chrome = spawn(
     '--hide-scrollbars',
     '--no-first-run',
     '--no-default-browser-check',
-    `--user-data-dir=${path.resolve('.manual-chrome-profile')}`,
+    `--user-data-dir=${PROFILE}`,
     `--remote-debugging-port=${PORT}`,
     '--window-size=1440,900',
     'about:blank',
@@ -150,24 +152,25 @@ const shots = [
   { name: '07-clientes', url: '#/clientes', height: 1000 },
   { name: '08-vehiculos', url: '#/vehiculos', height: 1000 },
   { name: '09-alertas', url: '#/alertas', height: 1150 },
-  { name: '10-egresos', url: '#/egresos', height: 1050 },
-  { name: '11-reportes', url: '#/reportes', height: 1250 },
-  { name: '12-importar', url: '#/importar', height: 1000 },
-  { name: '13-mantenimiento', url: '#/mantenimiento', height: 1150 },
-  { name: '14-usuarios', url: '#/usuarios' },
+  { name: '10-pagos', url: '#/pagos', height: 860 },
+  { name: '11-egresos', url: '#/egresos', height: 1050 },
+  { name: '12-reportes', url: '#/reportes', height: 1250 },
+  { name: '13-importar', url: '#/importar', height: 1000 },
+  { name: '14-mantenimiento', url: '#/mantenimiento', height: 1150 },
+  { name: '15-usuarios', url: '#/usuarios' },
   {
-    name: '15-nuevo-usuario',
-    url: '#/usuarios',
+    name: '16-nuevo-usuario',
+    url: '?capture=16#/usuarios',
     action: clickButton('Nuevo usuario'),
   },
   {
-    name: '16-restablecer-contrasena',
-    url: '#/usuarios',
+    name: '17-restablecer-contrasena',
+    url: '?capture=17#/usuarios',
     action: clickButton('Contraseña'),
   },
-  { name: '17-configuracion', url: '#/configuracion', height: 1100 },
+  { name: '18-configuracion', url: '#/configuracion', height: 1100 },
   {
-    name: '18-mi-perfil-y-seguridad',
+    name: '19-mi-perfil-y-seguridad',
     url: '#/configuracion',
     scrollTo: 'Mi perfil',
     height: 900,
@@ -185,4 +188,5 @@ for (const shot of shots) {
 await send('Target.closeTarget', { targetId });
 ws.close();
 chrome.kill();
+await rm(PROFILE, { recursive: true, force: true }).catch(() => undefined);
 process.stdout.write(`Capturas guardadas en ${OUT_DIR}\n`);

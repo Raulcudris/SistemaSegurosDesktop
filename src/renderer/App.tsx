@@ -16,6 +16,7 @@ import { MaintenancePage } from './pages/MaintenancePage';
 import { OperationDetailPage } from './pages/OperationDetailPage';
 import { OperationFormPage } from './pages/OperationFormPage';
 import { OperationsPage } from './pages/OperationsPage';
+import { PaymentsPage } from './pages/PaymentsPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { UsersPage } from './pages/UsersPage';
@@ -63,6 +64,7 @@ export default function App() {
                 <Route path="clientes" element={<ClientsPage />} />
                 <Route path="vehiculos" element={<VehiclesPage />} />
                 <Route path="alertas" element={<AlertsPage />} />
+                <Route path="pagos" element={<PaymentsPage />} />
                 <Route path="egresos" element={<ExpensesPage />} />
                 <Route path="reportes" element={<ReportsPage />} />
                 <Route path="importar" element={<ImportPage />} />
